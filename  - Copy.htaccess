@@ -1,0 +1,50 @@
+# ============================================================
+#  FinGuard Uganda — Apache .htaccess
+#  FILE: finguard/.htaccess
+#  Place this file in your finguard/ root folder
+# ============================================================
+
+Options -Indexes           # Prevent directory listing
+Options -ExecCGI
+
+# ── Block direct access to sensitive files ────────────────────
+<FilesMatch "\.(sql|log|env|md|txt|sh)$">
+    Order allow,deny
+    Deny from all
+</FilesMatch>
+
+# ── Block access to config and includes directories ───────────
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to config/ and includes/
+    RewriteRule ^(config|includes)/ - [F,L]
+
+    # Block access to hidden files (.git, .env, etc.)
+    RewriteRule ^\..*$ - [F,L]
+</IfModule>
+
+# ── PHP settings (tune as needed) ─────────────────────────────
+<IfModule mod_php.c>
+    php_flag  display_errors     Off
+    php_value max_execution_time 60
+    php_value memory_limit       128M
+    php_value upload_max_filesize 2M
+</IfModule>
+
+# ── Security headers ──────────────────────────────────────────
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# ── Enable CORS for API calls from the same server ────────────
+<IfModule mod_headers.c>
+    <FilesMatch "\.php$">
+        Header set Access-Control-Allow-Origin "*"
+        Header set Access-Control-Allow-Methods "GET, POST, OPTIONS"
+        Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+    </FilesMatch>
+</IfModule>

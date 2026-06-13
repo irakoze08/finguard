@@ -1,0 +1,4128 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8"/>
+
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+
+<meta name="theme-color" content="#050A0E"/>
+
+<title>FinGuard Uganda — Digital Banking Platform</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+<style>
+
+:root{
+
+  --bg:#050A0E;--surface:#0C1318;--surface2:#121C22;--surface3:#1A2830;
+
+  --border:#1E2E38;--border2:#243544;
+
+  --gold:#E8A020;--gold2:#F5C842;--gold-dim:rgba(232,160,32,0.12);
+
+  --green:#1DB954;--green-dim:rgba(29,185,84,0.12);
+
+  --red:#E8365D;--red-dim:rgba(232,54,93,0.12);
+
+  --blue:#2196F3;--blue-dim:rgba(33,150,243,0.12);
+
+  --teal:#00BFA5;--teal-dim:rgba(0,191,165,0.1);
+
+  --purple:#9B59B6;--purple-dim:rgba(155,89,182,0.12);
+
+  --mtn:#FFCC00;--airtel:#E40000;
+
+  --text:#EEF2F5;--text2:#A8B8C4;--text3:#5A7080;
+
+  --font-d:'Syne',sans-serif;--font-b:'DM Sans',sans-serif;
+
+  --radius:14px;--sidebar:265px;
+
+}
+
+[data-theme="light"]{
+
+  --bg:#F0F4F8;--surface:#FFFFFF;--surface2:#EDF2F7;--surface3:#E2E8F0;
+
+  --border:#CBD5E0;--border2:#A0AEC0;--text:#1A202C;--text2:#4A5568;--text3:#718096;
+
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+html{scroll-behavior:smooth}
+
+body{font-family:var(--font-b);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background 0.3s,color 0.3s}
+
+body::before{content:'';position:fixed;top:-30%;left:-20%;width:70%;height:70%;background:radial-gradient(ellipse,rgba(232,160,32,0.05) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+body::after{content:'';position:fixed;bottom:-20%;right:-10%;width:60%;height:60%;background:radial-gradient(ellipse,rgba(0,191,165,0.04) 0%,transparent 70%);pointer-events:none;z-index:0}
+
+/* ══ AUTH SCREEN ══ */
+
+#auth-screen{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px}
+
+#auth-screen.hidden{display:none}
+
+.auth-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px 36px;width:100%;max-width:420px;box-shadow:0 40px 80px rgba(0,0,0,0.5)}
+
+.auth-logo{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:28px}
+
+.auth-mark{width:52px;height:52px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:15px;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:800;font-size:20px;color:#050A0E;box-shadow:0 6px 24px rgba(232,160,32,0.35)}
+
+.auth-title{font-family:var(--font-d);font-weight:800;font-size:22px}
+
+.auth-title em{color:var(--gold);font-style:normal}
+
+.auth-tabs{display:flex;background:var(--surface2);border-radius:11px;padding:4px;margin-bottom:24px;gap:4px}
+
+.auth-tab{flex:1;padding:9px;border:none;border-radius:8px;background:none;color:var(--text3);font-family:var(--font-d);font-weight:600;font-size:13px;cursor:pointer;transition:all 0.2s}
+
+.auth-tab.active{background:var(--gold);color:#050A0E}
+
+.auth-panel{display:none}.auth-panel.active{display:block}
+
+.auth-welcome{text-align:center;margin-bottom:20px}
+
+.auth-welcome h2{font-family:var(--font-d);font-size:18px;font-weight:700;margin-bottom:4px}
+
+.auth-welcome p{font-size:12px;color:var(--text3)}
+
+/* PIN PAD */
+
+#pin-screen{position:fixed;inset:0;background:rgba(5,10,14,0.97);backdrop-filter:blur(12px);z-index:9998;display:flex;align-items:center;justify-content:center;padding:20px}
+
+#pin-screen.hidden{display:none}
+
+.pin-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:36px 32px;width:100%;max-width:360px;text-align:center;box-shadow:0 40px 80px rgba(0,0,0,0.6)}
+
+.pin-logo{font-family:var(--font-d);font-weight:800;font-size:20px;color:var(--gold);margin-bottom:6px}
+
+.pin-subtext{font-size:12px;color:var(--text3);margin-bottom:24px}
+
+.pin-dots{display:flex;gap:14px;justify-content:center;margin-bottom:28px}
+
+.pin-dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--border2);transition:all 0.2s}
+
+.pin-dot.filled{background:var(--gold);border-color:var(--gold);box-shadow:0 0 12px rgba(232,160,32,0.5)}
+
+.pin-dot.error{background:var(--red);border-color:var(--red)}
+
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+.pin-key{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:18px 10px;font-family:var(--font-d);font-size:20px;font-weight:700;color:var(--text);cursor:pointer;transition:all 0.15s;-webkit-tap-highlight-color:transparent}
+
+.pin-key:hover{background:var(--surface3);border-color:var(--gold)}
+
+.pin-key:active{transform:scale(0.93)}
+
+.pin-key.del{font-size:16px;color:var(--text3)}
+
+.pin-key.empty{background:none;border:none;cursor:default}
+
+.pin-forgot{font-size:11px;color:var(--text3);cursor:pointer;margin-top:16px;display:block;transition:color 0.2s}
+
+.pin-forgot:hover{color:var(--gold)}
+
+.pin-error-msg{font-size:12px;color:var(--red);margin-top:10px;min-height:18px;transition:all 0.2s}
+
+/* APP */
+
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* SIDEBAR */
+
+.sidebar{width:var(--sidebar);min-height:100vh;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 14px 16px;position:fixed;top:0;left:0;bottom:0;z-index:200;transition:transform 0.3s ease,background 0.3s;overflow-y:auto}
+
+.logo-wrap{display:flex;align-items:center;gap:11px;padding:6px 8px 18px;border-bottom:1px solid var(--border);margin-bottom:14px}
+
+.logo-mark{width:40px;height:40px;background:linear-gradient(135deg,var(--gold),var(--gold2));border-radius:11px;display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-weight:800;font-size:16px;color:#050A0E;box-shadow:0 4px 18px rgba(232,160,32,0.3);flex-shrink:0}
+
+.logo-name{font-family:var(--font-d);font-weight:800;font-size:17px;line-height:1.1}
+
+.logo-name em{color:var(--gold);font-style:normal}
+
+.logo-tag{font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+
+.nav-group-label{font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);padding:0 8px;margin:12px 0 5px}
+
+.nav-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border-radius:10px;border:none;background:none;color:var(--text2);font-family:var(--font-b);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.2s;text-align:left;margin-bottom:1px;position:relative}
+
+.nav-icon{width:30px;height:30px;border-radius:8px;background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;transition:all 0.2s}
+
+.nav-btn:hover{color:var(--text);background:var(--surface2)}
+
+.nav-btn.active{color:#050A0E;background:linear-gradient(135deg,var(--gold),var(--gold2))}
+
+.nav-btn.active .nav-icon{background:rgba(0,0,0,0.2)}
+
+.nav-badge{margin-left:auto;font-size:9px;background:var(--red);color:#fff;padding:2px 6px;border-radius:20px;font-weight:700;animation:pulse-badge 2s infinite}
+
+@keyframes pulse-badge{0%,100%{opacity:1}50%{opacity:0.6}}
+
+.sidebar-footer{margin-top:auto;border-top:1px solid var(--border);padding-top:14px;flex-shrink:0}
+
+.user-card{background:var(--surface2);border:1px solid var(--border);border-radius:11px;padding:12px;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s}
+
+.user-card:hover{border-color:var(--gold)}
+
+.uc-top{display:flex;align-items:center;gap:9px;margin-bottom:6px}
+
+.uc-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:14px;color:#050A0E;font-weight:800;flex-shrink:0}
+
+.uc-name{font-family:var(--font-d);font-size:12px;font-weight:700;color:var(--text)}
+
+.uc-acct{font-size:10px;color:var(--text3);letter-spacing:1px}
+
+.uc-balance{font-family:var(--font-d);font-size:18px;font-weight:800;color:var(--gold)}
+
+.uc-label{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+
+.gl-bar{height:4px;background:var(--border2);border-radius:5px;overflow:hidden;margin-top:8px}
+
+.gl-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:5px;transition:width 0.8s ease}
+
+.bou-badge{margin-top:8px;font-size:9px;text-align:center;color:var(--text3);letter-spacing:1px;text-transform:uppercase}
+
+/* MAIN */
+
+.main{margin-left:var(--sidebar);flex:1;padding:28px 28px 60px;min-height:100vh}
+
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:12px;flex-wrap:wrap}
+
+.topbar-left h1{font-family:var(--font-d);font-size:24px;font-weight:800}
+
+.topbar-left p{font-size:12px;color:var(--text3);margin-top:2px}
+
+.topbar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+.score-pill{display:flex;align-items:center;gap:7px;background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:7px 14px;font-size:12px}
+
+.score-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.6;transform:scale(0.9)}}
+
+.theme-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+
+.theme-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+.lock-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:var(--surface);color:var(--text3);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+
+.lock-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* PAGES */
+
+.page{display:none;animation:fadeUp 0.3s ease}
+
+.page.active{display:block}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* KPI */
+
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px;position:relative;overflow:hidden;transition:border-color 0.2s,transform 0.2s;cursor:default}
+
+.kpi:hover{transform:translateY(-2px);border-color:var(--border2)}
+
+.kpi::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px}
+
+.kpi.gold::after{background:linear-gradient(90deg,var(--gold),var(--gold2))}
+
+.kpi.green::after{background:linear-gradient(90deg,var(--green),#4ade80)}
+
+.kpi.red::after{background:linear-gradient(90deg,var(--red),#f97316)}
+
+.kpi.teal::after{background:linear-gradient(90deg,var(--teal),var(--blue))}
+
+.kpi-icon{font-size:20px;margin-bottom:8px}
+
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:6px}
+
+.kpi-value{font-family:var(--font-d);font-size:22px;font-weight:800;line-height:1}
+
+.kpi-value.gold{color:var(--gold)}.kpi-value.green{color:var(--green)}.kpi-value.red{color:var(--red)}.kpi-value.teal{color:var(--teal)}
+
+.kpi-sub{font-size:10px;color:var(--text3);margin-top:5px}
+
+/* GRIDS */
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+
+.g6040{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-bottom:14px}
+
+.g4060{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin-bottom:14px}
+
+.mb14{margin-bottom:14px}
+
+.col{display:flex;flex-direction:column;gap:14px}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:background 0.3s,border-color 0.3s}
+
+.card-title{font-family:var(--font-d);font-weight:700;font-size:14px;color:var(--text);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+.pill{font-size:10px;font-weight:700;letter-spacing:0.3px;padding:3px 9px;border-radius:20px;white-space:nowrap}
+
+.pill-gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(232,160,32,0.2)}
+
+.pill-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(29,185,84,0.2)}
+
+.pill-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(232,54,93,0.2)}
+
+.pill-teal{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(0,191,165,0.2)}
+
+.pill-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(33,150,243,0.2)}
+
+/* TRANSACTIONS */
+
+.tx-list{display:flex;flex-direction:column}
+
+.tx-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+
+.tx-item:last-child{border-bottom:none}
+
+.tx-avatar{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-weight:800}
+
+.tx-info{flex:1;min-width:0}
+
+.tx-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.tx-date{font-size:10px;color:var(--text3);margin-top:1px}
+
+.tx-status{font-size:9px;padding:2px 6px;border-radius:10px;margin-top:2px;display:inline-block}
+
+.tx-status.ok{background:var(--green-dim);color:var(--green)}
+
+.tx-status.pend{background:var(--gold-dim);color:var(--gold)}
+
+.tx-amount{font-family:var(--font-d);font-size:13px;font-weight:700;white-space:nowrap;text-align:right}
+
+.tx-amount.out{color:var(--red)}.tx-amount.in{color:var(--green)}
+
+.tx-ref{font-size:9px;color:var(--text3);margin-top:1px}
+
+/* FORMS */
+
+.fg{margin-bottom:14px}
+
+.fl{display:block;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:5px}
+
+.fi,.fs,.fta{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;color:var(--text);font-family:var(--font-b);font-size:13px;outline:none;transition:border-color 0.2s,box-shadow 0.2s}
+
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(232,160,32,0.1)}
+
+.fs option{background:var(--surface2);color:var(--text)}
+
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.fi-group{position:relative}
+
+.fi-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}
+
+.fi.with-icon{padding-left:36px}
+
+.fi-suffix{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text3)}
+
+/* BUTTONS */
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 20px;border-radius:10px;font-family:var(--font-d);font-weight:700;font-size:13px;border:none;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#050A0E;box-shadow:0 4px 16px rgba(232,160,32,0.25)}
+
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(232,160,32,0.35)}
+
+.btn-ghost{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)}
+
+.btn-ghost:hover{background:var(--surface3);color:var(--text);border-color:var(--border2)}
+
+.btn-green{background:linear-gradient(135deg,var(--green),#4ade80);color:#050A0E}
+
+.btn-green:hover{transform:translateY(-2px)}
+
+.btn-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(232,54,93,0.2)}
+
+.btn-red:hover{background:var(--red);color:#fff}
+
+.btn-full{width:100%}
+
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important}
+
+/* MOBILE PHONE MOCKUP */
+
+.phone-mockup{background:linear-gradient(160deg,var(--surface2),var(--surface));border:2px solid var(--border2);border-radius:28px;padding:20px;max-width:320px;margin:0 auto;box-shadow:0 20px 60px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.05)}
+
+.phone-notch{width:60px;height:6px;background:var(--border);border-radius:3px;margin:0 auto 16px}
+
+.phone-status{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-size:10px;color:var(--text3)}
+
+.phone-screen{background:var(--bg);border-radius:18px;padding:16px;min-height:200px}
+
+/* BANK CARDS */
+
+.bank-card{border-radius:16px;padding:20px;position:relative;overflow:hidden;cursor:pointer;transition:transform 0.2s;margin-bottom:12px}
+
+.bank-card:hover{transform:translateY(-3px)}
+
+.bank-card.mtn{background:linear-gradient(135deg,#FFCC00,#FF9800);color:#1a1a1a}
+
+.bank-card.airtel{background:linear-gradient(135deg,#E40000,#B71C1C);color:#fff}
+
+.bank-card.equity{background:linear-gradient(135deg,#C0392B,#E74C3C);color:#fff}
+
+.bank-card.centenary{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff}
+
+.bank-card.kcb{background:linear-gradient(135deg,#1B5E20,#388E3C);color:#fff}
+
+.bank-card.boa{background:linear-gradient(135deg,#283593,#3949AB);color:#fff}
+
+.bank-card.dfcu{background:linear-gradient(135deg,#4A148C,#6A1B9A);color:#fff}
+
+.bank-card.stanbic{background:linear-gradient(135deg,#004D40,#00796B);color:#fff}
+
+.bc-provider{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;opacity:0.8;margin-bottom:4px}
+
+.bc-name{font-family:var(--font-d);font-size:15px;font-weight:800}
+
+.bc-num{font-size:12px;opacity:0.7;margin-top:6px;letter-spacing:2px;font-family:monospace}
+
+.bc-bal{font-family:var(--font-d);font-size:20px;font-weight:800;margin-top:14px}
+
+.bc-bal-label{font-size:9px;opacity:0.7;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+.bc-chip{position:absolute;top:20px;right:20px;width:32px;height:24px;background:rgba(255,255,255,0.25);border-radius:5px;border:1px solid rgba(255,255,255,0.3)}
+
+.bc-network{position:absolute;bottom:16px;right:16px;font-size:20px;opacity:0.6}
+
+/* TABS */
+
+.tab-bar{display:flex;background:var(--surface2);border-radius:11px;padding:4px;margin-bottom:20px;gap:4px;overflow-x:auto;scrollbar-width:none}
+
+.tab-bar::-webkit-scrollbar{display:none}
+
+.tab-btn{flex:1;min-width:fit-content;padding:9px 14px;border:none;border-radius:8px;background:none;color:var(--text3);font-family:var(--font-d);font-weight:600;font-size:12px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+
+.tab-btn.active{background:var(--gold);color:#050A0E}
+
+.tab-panel{display:none}.tab-panel.active{display:block}
+
+/* PROGRESS STEP */
+
+.step-track{display:flex;align-items:center;margin-bottom:24px;gap:0}
+
+.step-item{display:flex;flex-direction:column;align-items:center;flex:1;position:relative}
+
+.step-item:not(:last-child)::after{content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--border2)}
+
+.step-item.done:not(:last-child)::after{background:var(--gold)}
+
+.step-circle{width:28px;height:28px;border-radius:50%;border:2px solid var(--border2);background:var(--surface2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--text3);z-index:1;transition:all 0.3s}
+
+.step-item.active .step-circle{border-color:var(--gold);background:var(--gold);color:#050A0E}
+
+.step-item.done .step-circle{border-color:var(--green);background:var(--green);color:#fff}
+
+.step-label{font-size:9px;color:var(--text3);margin-top:5px;text-align:center}
+
+.step-item.active .step-label,.step-item.done .step-label{color:var(--text2)}
+
+/* SUCCESS ANIMATION */
+
+.success-screen{text-align:center;padding:28px 16px;display:none}
+
+.success-screen.show{display:block;animation:fadeUp 0.4s ease}
+
+.success-circle{width:72px;height:72px;background:var(--green-dim);border:2px solid var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 16px;animation:pop 0.4s cubic-bezier(.4,2,.6,1)}
+
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+
+.success-title{font-family:var(--font-d);font-size:20px;font-weight:800;color:var(--green);margin-bottom:6px}
+
+.success-ref{font-size:11px;color:var(--text3);margin-bottom:16px;font-family:monospace;background:var(--surface2);padding:6px 12px;border-radius:7px;display:inline-block}
+
+.receipt-box{background:var(--surface2);border-radius:12px;padding:16px;margin-bottom:16px;text-align:left}
+
+.receipt-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+
+.receipt-row:last-child{border-bottom:none;font-weight:700;color:var(--text)}
+
+.receipt-label{color:var(--text3)}
+
+.receipt-value{color:var(--text);font-family:var(--font-d);font-weight:600}
+
+/* PROVIDER PICKER */
+
+.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+
+.provider-card{background:var(--surface2);border:2px solid var(--border2);border-radius:12px;padding:16px;text-align:center;cursor:pointer;transition:all 0.2s}
+
+.provider-card:hover{border-color:var(--gold)}
+
+.provider-card.selected{border-color:var(--gold);background:var(--gold-dim)}
+
+.provider-logo{font-size:28px;margin-bottom:8px}
+
+.provider-name{font-family:var(--font-d);font-size:12px;font-weight:700}
+
+.provider-sub{font-size:10px;color:var(--text3);margin-top:2px}
+
+.provider-badge{font-size:9px;padding:2px 7px;border-radius:10px;margin-top:4px;display:inline-block}
+
+.provider-badge.mtn{background:rgba(255,204,0,0.15);color:#FFCC00}
+
+.provider-badge.airtel{background:rgba(228,0,0,0.15);color:#ff6b6b}
+
+.provider-badge.bank{background:var(--blue-dim);color:var(--blue)}
+
+/* NOTIFICATION */
+
+.notif-item{background:var(--surface2);border-left:3px solid var(--gold);border-radius:8px;padding:12px 14px;margin-bottom:8px;font-size:12px;line-height:1.5}
+
+.notif-item.sms{border-left-color:var(--green)}
+
+.notif-item.alert{border-left-color:var(--red)}
+
+.notif-time{font-size:10px;color:var(--text3);margin-top:4px}
+
+/* ALERT BANNER */
+
+.alert-banner{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-radius:11px;margin-bottom:18px;font-size:12px;line-height:1.5;border:1px solid rgba(232,160,32,0.2);background:linear-gradient(135deg,rgba(232,160,32,0.06),rgba(245,200,66,0.02))}
+
+.alert-banner strong{color:var(--gold)}
+
+/* TOAST */
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 20px;display:flex;align-items:center;gap:10px;box-shadow:0 16px 48px rgba(0,0,0,0.4);z-index:9999;font-size:13px;font-weight:500;transition:transform 0.3s cubic-bezier(.4,0,.2,1),opacity 0.3s;min-width:220px;max-width:380px;pointer-events:none}
+
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+#toast-icon{font-size:18px;flex-shrink:0}
+
+/* SACCO */
+
+.sacco-card{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:14px;margin-bottom:10px;transition:border-color 0.2s}
+
+.sacco-card:hover{border-color:var(--gold)}
+
+.sc-header{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+
+.sc-logo{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--surface3)}
+
+.sc-name{font-family:var(--font-d);font-size:13px;font-weight:700}
+
+.sc-rate{font-size:10px;color:var(--teal);font-weight:600}
+
+.sc-meta{display:flex;gap:12px;font-size:10px;color:var(--text3)}
+
+/* BAR CHART */
+
+.bar-chart{display:flex;flex-direction:column;gap:10px}
+
+.bc-row{}
+
+.bc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+
+.bc-label{font-size:11px;color:var(--text2)}
+
+.bc-val{font-size:11px;font-weight:600;color:var(--text)}
+
+.bc-track{height:6px;background:var(--border2);border-radius:10px;overflow:hidden}
+
+.bc-fill{height:100%;border-radius:10px;transition:width 1s ease}
+
+/* SAVINGS GOALS */
+
+.goal-card{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:14px;transition:border-color 0.2s}
+
+.goal-card:hover{border-color:var(--gold)}
+
+.gc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+
+.gc-title{font-size:13px;font-weight:600;color:var(--text)}
+
+.gc-emoji{font-size:20px;width:36px;height:36px;background:var(--surface3);border-radius:9px;display:flex;align-items:center;justify-content:center}
+
+.gc-amounts{display:flex;justify-content:space-between;margin-bottom:8px;font-size:11px}
+
+.gc-progress{height:8px;background:var(--border2);border-radius:10px;overflow:hidden}
+
+.gc-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--gold),var(--gold2));transition:width 0.8s ease}
+
+.gc-deadline{font-size:10px;color:var(--text3);margin-top:6px}
+
+/* SCAM */
+
+.scam-level{display:flex;align-items:center;gap:10px;padding:14px;border-radius:11px;margin-bottom:10px;font-size:13px;font-weight:600}
+
+.scam-level.safe{background:var(--green-dim);border:1px solid rgba(29,185,84,0.2);color:var(--green)}
+
+.scam-level.warn{background:var(--gold-dim);border:1px solid rgba(232,160,32,0.2);color:var(--gold)}
+
+.scam-level.danger{background:var(--red-dim);border:1px solid rgba(232,54,93,0.2);color:var(--red)}
+
+/* QUIZ */
+
+.quiz-opt{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin-bottom:8px;cursor:pointer;font-size:12px;transition:all 0.2s}
+
+.quiz-opt:hover{border-color:var(--gold);background:var(--gold-dim)}
+
+.quiz-opt.correct{border-color:var(--green);background:var(--green-dim);color:var(--green)}
+
+.quiz-opt.wrong{border-color:var(--red);background:var(--red-dim);color:var(--red)}
+
+/* GAMIFY */
+
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+
+.badge-item{background:var(--surface2);border:1px solid var(--border2);border-radius:12px;padding:14px;text-align:center;transition:border-color 0.2s;opacity:0.5}
+
+.badge-item.earned{opacity:1;border-color:var(--gold);background:var(--gold-dim)}
+
+.badge-emoji{font-size:24px;margin-bottom:6px}
+
+.badge-name{font-size:10px;font-weight:700;color:var(--text)}
+
+.badge-desc{font-size:9px;color:var(--text3);margin-top:2px}
+
+/* MOBILE TOGGLE */
+
+.mob-toggle{display:none;position:fixed;top:16px;left:16px;z-index:300;width:40px;height:40px;background:var(--surface);border:1px solid var(--border2);border-radius:10px;cursor:pointer;align-items:center;justify-content:center;font-size:18px}
+
+@media(max-width:768px){
+
+  .sidebar{transform:translateX(-100%)}
+
+  .sidebar.open{transform:translateX(0)}
+
+  .main{margin-left:0;padding:20px 16px 60px}
+
+  .mob-toggle{display:flex}
+
+  .kpi-grid{grid-template-columns:1fr 1fr}
+
+  .g2,.g3,.g6040,.g4060{grid-template-columns:1fr}
+
+  .form-row{grid-template-columns:1fr}
+
+  .badge-grid{grid-template-columns:repeat(3,1fr)}
+
+  .provider-grid{grid-template-columns:1fr 1fr}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- ══ AUTH SCREEN ══ -->
+
+<div id="auth-screen">
+
+  <div class="auth-box">
+
+    <div class="auth-logo">
+
+      <div class="auth-mark">FG</div>
+
+      <div>
+
+        <div class="auth-title"><em>Fin</em>Guard Uganda</div>
+
+        <div style="font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase">Digital Financial Platform</div>
+
+      </div>
+
+    </div>
+
+    <div class="auth-tabs">
+
+      <button class="auth-tab active" onclick="switchAuthTab('login')">🔐 Sign In</button>
+
+      <button class="auth-tab" onclick="switchAuthTab('register')">✨ Register</button>
+
+    </div>
+
+    <!-- LOGIN -->
+
+    <div class="auth-panel active" id="auth-login">
+
+      <div class="auth-welcome"><h2>Welcome back 👋</h2><p>Sign in to your FinGuard account</p></div>
+
+      <div class="fg"><label class="fl">Phone Number</label>
+
+        <div class="fi-group"><span class="fi-icon">📱</span>
+
+          <input class="fi with-icon" id="ln-phone" type="tel" placeholder="e.g. 0701234567" maxlength="12"/>
+
+        </div>
+
+      </div>
+
+      <div class="fg"><label class="fl">Password</label>
+
+        <div class="fi-group"><span class="fi-icon">🔑</span>
+
+          <input class="fi with-icon" id="ln-pass" type="password" placeholder="Enter password"/>
+
+        </div>
+
+      </div>
+
+      <button class="btn btn-gold btn-full" style="margin-top:4px" onclick="doLogin()">Sign In to FinGuard</button>
+
+      <p style="text-align:center;font-size:11px;color:var(--text3);margin-top:12px">Demo: phone <strong style="color:var(--gold)">0701234567</strong> · pass <strong style="color:var(--gold)">uganda123</strong></p>
+
+    </div>
+
+    <!-- REGISTER -->
+
+    <div class="auth-panel" id="auth-register">
+
+      <div class="auth-welcome"><h2>Create Account ✨</h2><p>Join thousands of Ugandans managing money smarter</p></div>
+
+      <div class="form-row">
+
+        <div class="fg"><label class="fl">First Name</label><input class="fi" id="rg-first" type="text" placeholder="Amara"/></div>
+
+        <div class="fg"><label class="fl">Last Name</label><input class="fi" id="rg-last" type="text" placeholder="Nakato"/></div>
+
+      </div>
+
+      <div class="fg"><label class="fl">Phone Number</label><input class="fi" id="rg-phone" type="tel" placeholder="0701234567" maxlength="12"/></div>
+
+      <div class="fg"><label class="fl">National ID (NIN)</label><input class="fi" id="rg-nin" type="text" placeholder="CM9000000000XXXX" maxlength="16"/></div>
+
+      <div class="fg"><label class="fl">Password</label><input class="fi" id="rg-pass" type="password" placeholder="Create strong password"/></div>
+
+      <div class="fg"><label class="fl">Confirm Password</label><input class="fi" id="rg-pass2" type="password" placeholder="Repeat password"/></div>
+
+      <div class="fg" style="display:flex;align-items:flex-start;gap:8px">
+
+        <input type="checkbox" id="rg-agree" style="margin-top:2px;accent-color:var(--gold)"/>
+
+        <label for="rg-agree" style="font-size:11px;color:var(--text3);cursor:pointer">I agree to the <span style="color:var(--gold)">Terms of Service</span> and confirm I am 18+</label>
+
+      </div>
+
+      <button class="btn btn-gold btn-full" onclick="doRegister()">Create FinGuard Account</button>
+
+    </div>
+
+    <div style="text-align:center;margin-top:16px">
+
+      <span style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:1px">🏛️ BoU@60 Hackathon 2026 · Bank of Uganda</span>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ PIN SCREEN ══ -->
+
+<div id="pin-screen" class="hidden">
+
+  <div class="pin-box">
+
+    <div class="pin-logo">🔐 FinGuard Uganda</div>
+
+    <div class="pin-subtext" id="pin-subtext">Enter your 4-digit PIN to continue</div>
+
+    <div class="pin-dots" id="pin-dots">
+
+      <div class="pin-dot" id="pd0"></div>
+
+      <div class="pin-dot" id="pd1"></div>
+
+      <div class="pin-dot" id="pd2"></div>
+
+      <div class="pin-dot" id="pd3"></div>
+
+    </div>
+
+    <div class="pin-pad">
+
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+
+      <button class="pin-key empty"></button>
+
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+
+      <button class="pin-key del" onclick="pinDel()">⌫</button>
+
+    </div>
+
+    <div class="pin-error-msg" id="pin-error"></div>
+
+    <span class="pin-forgot" onclick="pinForgot()">Forgot PIN? Use biometrics instead</span>
+
+  </div>
+
+</div>
+
+<!-- ══ APP ══ -->
+
+<button class="mob-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+
+<div class="app">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar" id="sidebar">
+
+  <div class="logo-wrap">
+
+    <div class="logo-mark">FG</div>
+
+    <div>
+
+      <div class="logo-name"><em>Fin</em>Guard Uganda</div>
+
+      <div class="logo-tag">BoU@60 · 2026</div>
+
+    </div>
+
+  </div>
+
+  <!-- User card -->
+
+  <div class="user-card" onclick="nav('wallet',document.querySelector('[data-page=wallet]'))">
+
+    <div class="uc-top">
+
+      <div class="uc-avatar" id="sb-avatar">A</div>
+
+      <div>
+
+        <div class="uc-name" id="sb-name">Loading...</div>
+
+        <div class="uc-acct" id="sb-acct">FG-0000000</div>
+
+      </div>
+
+    </div>
+
+    <div class="uc-label">Total Balance</div>
+
+    <div class="uc-balance" id="sb-balance">UGX 0</div>
+
+    <div class="gl-bar"><div class="gl-fill" id="sb-gl-bar" style="width:0%"></div></div>
+
+  </div>
+
+  <div class="nav-group-label">Overview</div>
+
+  <button class="nav-btn active" data-page="dashboard" onclick="nav('dashboard',this)">
+
+    <div class="nav-icon">📊</div><span>Dashboard</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="guardian" onclick="nav('guardian',this)">
+
+    <div class="nav-icon">🤖</div><span>Guardian AI</span>
+
+    <span class="nav-badge">AI</span>
+
+  </button>
+
+  <div class="nav-group-label">💳 Banking</div>
+
+  <button class="nav-btn" data-page="wallet" onclick="nav('wallet',this)">
+
+    <div class="nav-icon">💳</div><span>My Wallet</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="deposit" onclick="nav('deposit',this)">
+
+    <div class="nav-icon">⬇️</div><span>Deposit Money</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="send" onclick="nav('send',this)">
+
+    <div class="nav-icon">📤</div><span>Send Money</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="withdraw" onclick="nav('withdraw',this)">
+
+    <div class="nav-icon">💵</div><span>Withdraw</span>
+
+  </button>
+
+  <div class="nav-group-label">Manage Money</div>
+
+  <button class="nav-btn" data-page="budget" onclick="nav('budget',this)">
+
+    <div class="nav-icon">🎯</div><span>Budget Planner</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="expenses" onclick="nav('expenses',this)">
+
+    <div class="nav-icon">💸</div><span>Expense Tracker</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="savings" onclick="nav('savings',this)">
+
+    <div class="nav-icon">🏦</div><span>Savings Goals</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="sacco" onclick="nav('sacco',this)">
+
+    <div class="nav-icon">🏛️</div><span>SACCO Finder</span>
+
+  </button>
+
+  <div class="nav-group-label">Protection</div>
+
+  <button class="nav-btn" data-page="scam" onclick="nav('scam',this)">
+
+    <div class="nav-icon">🛡️</div><span>Scam Shield</span>
+
+    <span class="nav-badge">!</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="learn" onclick="nav('learn',this)">
+
+    <div class="nav-icon">📚</div><span>Financial Literacy</span>
+
+  </button>
+
+  <button class="nav-btn" data-page="gamify" onclick="nav('gamify',this)">
+
+    <div class="nav-icon">🏆</div><span>Guardian Levels</span>
+
+  </button>
+
+  <div class="sidebar-footer">
+
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--surface2);border-radius:9px;font-size:11px;color:var(--text2);margin-bottom:8px">
+
+      🇺🇬 <span>Designed for Uganda</span>
+
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" style="margin-left:auto;width:28px;height:28px;border-radius:7px;font-size:13px">🌙</button>
+
+    </div>
+
+    <div class="bou-badge">BoU@60 Hackathon 2026</div>
+
+  </div>
+
+</aside>
+
+<!-- MAIN CONTENT -->
+
+<main class="main" id="main-content">
+
+<!-- ══ DASHBOARD ══ -->
+
+<div class="page active" id="page-dashboard">
+
+  <div class="topbar">
+
+    <div class="topbar-left">
+
+      <h1 id="dash-greeting">Good day 👋</h1>
+
+      <p id="dash-date">Loading...</p>
+
+    </div>
+
+    <div class="topbar-right">
+
+      <div class="score-pill"><div class="score-dot"></div><span id="dash-status">Secured</span></div>
+
+      <button class="theme-btn" onclick="toggleTheme()" title="Toggle theme">🌙</button>
+
+      <button class="lock-btn" onclick="lockApp()" title="Lock app">🔒</button>
+
+    </div>
+
+  </div>
+
+  <div class="alert-banner">
+
+    <span style="font-size:18px">🏛️</span>
+
+    <span><strong>BoU@60 Hackathon 2026</strong> — FinGuard Uganda is competing to revolutionize financial inclusion across Uganda. Full MoMo + Bank integration active.</span>
+
+  </div>
+
+  <div class="kpi-grid">
+
+    <div class="kpi gold">
+
+      <div class="kpi-icon">💰</div>
+
+      <div class="kpi-label">Wallet Balance</div>
+
+      <div class="kpi-value gold" id="d-balance">UGX 0</div>
+
+      <div class="kpi-sub" id="d-bal-sub">FinGuard Wallet</div>
+
+    </div>
+
+    <div class="kpi green">
+
+      <div class="kpi-icon">📥</div>
+
+      <div class="kpi-label">Total Received</div>
+
+      <div class="kpi-value green" id="d-received">UGX 0</div>
+
+      <div class="kpi-sub" id="d-rx-sub">This month</div>
+
+    </div>
+
+    <div class="kpi red">
+
+      <div class="kpi-icon">📤</div>
+
+      <div class="kpi-label">Total Sent</div>
+
+      <div class="kpi-value red" id="d-sent">UGX 0</div>
+
+      <div class="kpi-sub" id="d-snt-sub">This month</div>
+
+    </div>
+
+    <div class="kpi teal">
+
+      <div class="kpi-icon">🎯</div>
+
+      <div class="kpi-label">Savings Progress</div>
+
+      <div class="kpi-value teal" id="d-savings-pct">0%</div>
+
+      <div class="kpi-sub">Towards goals</div>
+
+    </div>
+
+  </div>
+
+  <!-- Quick Actions -->
+
+  <div class="card mb14">
+
+    <div class="card-title">⚡ Quick Actions</div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+
+      <button class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:14px 8px;border-radius:12px" onclick="nav('deposit',document.querySelector('[data-page=deposit]'))">
+
+        <span style="font-size:24px">⬇️</span><span style="font-size:11px">Deposit</span>
+
+      </button>
+
+      <button class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:14px 8px;border-radius:12px" onclick="nav('send',document.querySelector('[data-page=send]'))">
+
+        <span style="font-size:24px">📤</span><span style="font-size:11px">Send</span>
+
+      </button>
+
+      <button class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:14px 8px;border-radius:12px" onclick="nav('withdraw',document.querySelector('[data-page=withdraw]'))">
+
+        <span style="font-size:24px">💵</span><span style="font-size:11px">Withdraw</span>
+
+      </button>
+
+      <button class="btn btn-ghost" style="flex-direction:column;gap:6px;padding:14px 8px;border-radius:12px" onclick="nav('savings',document.querySelector('[data-page=savings]'))">
+
+        <span style="font-size:24px">🏦</span><span style="font-size:11px">Save</span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+  <div class="g6040">
+
+    <div class="card">
+
+      <div class="card-title">📜 Recent Transactions <span class="pill pill-gold" id="d-tx-count">0 total</span></div>
+
+      <div class="tx-list" id="d-tx-list">
+
+        <div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">No transactions yet. Deposit to get started! 💡</div>
+
+      </div>
+
+    </div>
+
+    <div class="col">
+
+      <div class="card">
+
+        <div class="card-title">📊 Spend by Category</div>
+
+        <div class="bar-chart" id="d-cat-chart">
+
+          <div style="text-align:center;color:var(--text3);font-size:12px;padding:10px">Add expenses to see breakdown</div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-title">🛡️ Security Status <span class="pill pill-green">Secure</span></div>
+
+        <div style="font-size:12px;line-height:1.8;color:var(--text2)">
+
+          <div>🔐 PIN Protection: <strong style="color:var(--green)">Active</strong></div>
+
+          <div>📱 Device: <strong style="color:var(--green)">Verified</strong></div>
+
+          <div>🌐 Connection: <strong style="color:var(--green)">Encrypted</strong></div>
+
+          <div>🏛️ BoU Compliant: <strong style="color:var(--green)">✓ Yes</strong></div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ MY WALLET ══ -->
+
+<div class="page" id="page-wallet">
+
+  <div class="topbar">
+
+    <div class="topbar-left"><h1>💳 My Wallet</h1><p>Your FinGuard digital account</p></div>
+
+    <div class="topbar-right">
+
+      <button class="btn btn-gold" onclick="nav('deposit',document.querySelector('[data-page=deposit]'))">+ Deposit</button>
+
+    </div>
+
+  </div>
+
+  <div class="g2">
+
+    <!-- Main wallet card -->
+
+    <div class="card" style="background:linear-gradient(135deg,#0C1318,#1A2830);border-color:#2a3f50;position:relative;overflow:hidden">
+
+      <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(232,160,32,0.08)"></div>
+
+      <div style="position:absolute;bottom:-20px;left:-20px;width:90px;height:90px;border-radius:50%;background:rgba(0,191,165,0.06)"></div>
+
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--text3);margin-bottom:6px">FinGuard Wallet</div>
+
+      <div id="w-acct-num" style="font-family:monospace;font-size:12px;color:var(--text3);letter-spacing:2px;margin-bottom:18px">FG-0000000</div>
+
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text3);margin-bottom:4px">Available Balance</div>
+
+      <div id="w-balance" style="font-family:var(--font-d);font-size:36px;font-weight:800;color:var(--gold);margin-bottom:20px">UGX 0</div>
+
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text3)">
+
+        <span id="w-name" style="color:var(--text2);font-weight:600">Loading...</span>
+
+        <span>🇺🇬 Uganda Shilling</span>
+
+      </div>
+
+    </div>
+
+    <div class="col">
+
+      <div class="card">
+
+        <div class="card-title">📊 This Month</div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:8px;background:var(--green-dim);border-radius:8px;border:1px solid rgba(29,185,84,0.2)">
+
+            <span>💚 Total Received</span><span style="color:var(--green);font-weight:700" id="w-total-in">UGX 0</span>
+
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:8px;background:var(--red-dim);border-radius:8px;border:1px solid rgba(232,54,93,0.2)">
+
+            <span>❤️ Total Sent</span><span style="color:var(--red);font-weight:700" id="w-total-out">UGX 0</span>
+
+          </div>
+
+          <div style="display:flex;justify-content:space-between;font-size:12px;padding:8px;background:var(--gold-dim);border-radius:8px;border:1px solid rgba(232,160,32,0.2)">
+
+            <span>💛 Transactions</span><span style="color:var(--gold);font-weight:700" id="w-tx-count">0</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-title">⚡ Quick Transfer</div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+
+          <button class="btn btn-ghost" style="flex-direction:column;gap:4px;padding:12px;font-size:11px;border-radius:10px" onclick="nav('deposit',document.querySelector('[data-page=deposit]'))"><span style="font-size:20px">⬇️</span>Deposit</button>
+
+          <button class="btn btn-ghost" style="flex-direction:column;gap:4px;padding:12px;font-size:11px;border-radius:10px" onclick="nav('send',document.querySelector('[data-page=send]'))"><span style="font-size:20px">📤</span>Send</button>
+
+          <button class="btn btn-ghost" style="flex-direction:column;gap:4px;padding:12px;font-size:11px;border-radius:10px" onclick="nav('withdraw',document.querySelector('[data-page=withdraw]'))"><span style="font-size:20px">💵</span>Withdraw</button>
+
+          <button class="btn btn-ghost" style="flex-direction:column;gap:4px;padding:12px;font-size:11px;border-radius:10px" onclick="nav('savings',document.querySelector('[data-page=savings]'))"><span style="font-size:20px">🏦</span>Save</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <div class="card-title">📜 All Transactions <span class="pill pill-gold" id="w-all-count">0</span></div>
+
+    <div class="tx-list" id="w-tx-list">
+
+      <div style="text-align:center;padding:30px;color:var(--text3);font-size:12px">No transactions yet. Make your first deposit! 🚀</div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ DEPOSIT ══ -->
+
+<div class="page" id="page-deposit">
+
+  <div class="topbar">
+
+    <div class="topbar-left"><h1>⬇️ Deposit Money</h1><p>Add funds via MoMo or Bank</p></div>
+
+    <div class="topbar-right">
+
+      <div class="score-pill">💰 <span id="dep-balance-show">UGX 0</span></div>
+
+    </div>
+
+  </div>
+
+  <!-- Step tracker -->
+
+  <div class="step-track" id="dep-steps">
+
+    <div class="step-item active" id="dep-s1"><div class="step-circle">1</div><div class="step-label">Provider</div></div>
+
+    <div class="step-item" id="dep-s2"><div class="step-circle">2</div><div class="step-label">Amount</div></div>
+
+    <div class="step-item" id="dep-s3"><div class="step-circle">3</div><div class="step-label">Confirm PIN</div></div>
+
+    <div class="step-item" id="dep-s4"><div class="step-circle">✓</div><div class="step-label">Done</div></div>
+
+  </div>
+
+  <div class="card">
+
+    <!-- Step 1: Choose provider -->
+
+    <div id="dep-step1">
+
+      <div class="card-title" style="margin-bottom:20px">📱 Choose Deposit Method</div>
+
+      <div style="margin-bottom:16px">
+
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:10px">Mobile Money</div>
+
+        <div class="provider-grid">
+
+          <div class="provider-card" id="dep-mtn" onclick="selectProvider('dep','mtn')">
+
+            <div class="provider-logo">📳</div>
+
+            <div class="provider-name">MTN MoMo</div>
+
+            <div class="provider-sub">MTN Uganda</div>
+
+            <div class="provider-badge mtn">MOMO</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-airtel" onclick="selectProvider('dep','airtel')">
+
+            <div class="provider-logo">📲</div>
+
+            <div class="provider-name">Airtel Money</div>
+
+            <div class="provider-sub">Airtel Uganda</div>
+
+            <div class="provider-badge airtel">AIRTEL</div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div>
+
+        <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text3);margin-bottom:10px">Bank Transfer</div>
+
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+
+          <div class="provider-card" id="dep-equity" onclick="selectProvider('dep','equity')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">Equity</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-centenary" onclick="selectProvider('dep','centenary')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">Centenary</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-kcb" onclick="selectProvider('dep','kcb')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">KCB</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-boa" onclick="selectProvider('dep','boa')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">Bank of Africa</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-dfcu" onclick="selectProvider('dep','dfcu')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">DFCU</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-stanbic" onclick="selectProvider('dep','stanbic')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">Stanbic</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-absa" onclick="selectProvider('dep','absa')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">ABSA</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+          <div class="provider-card" id="dep-postbank" onclick="selectProvider('dep','postbank')" style="padding:10px">
+
+            <div style="font-size:20px;margin-bottom:4px">🏦</div>
+
+            <div style="font-size:10px;font-weight:700">PostBank</div>
+
+            <div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <button class="btn btn-gold btn-full" style="margin-top:20px" onclick="depNext1()" id="dep-next1" disabled>Continue →</button>
+
+    </div>
+
+    <!-- Step 2: Amount & details -->
+
+    <div id="dep-step2" style="display:none">
+
+      <div class="card-title" style="margin-bottom:20px">💰 Deposit Amount</div>
+
+      <div style="background:var(--surface2);border-radius:12px;padding:14px;margin-bottom:16px;display:flex;align-items:center;gap:10px" id="dep-provider-display"></div>
+
+      <div class="fg"><label class="fl">Your Phone / Account Number</label>
+
+        <div class="fi-group"><span class="fi-icon">📱</span>
+
+          <input class="fi with-icon" id="dep-phone" type="tel" placeholder="0701234567" oninput="calcDepFee()"/>
+
+        </div>
+
+      </div>
+
+      <div class="fg"><label class="fl">Amount (UGX)</label>
+
+        <div class="fi-group"><span class="fi-icon">💵</span>
+
+          <input class="fi with-icon" id="dep-amount" type="number" placeholder="50000" min="1000" oninput="calcDepFee()"/>
+
+          <span class="fi-suffix">UGX</span>
+
+        </div>
+
+      </div>
+
+      <div class="fg" id="dep-fee-box" style="display:none">
+
+        <div style="background:var(--surface3);border-radius:10px;padding:12px;font-size:12px;line-height:2">
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Deposit Amount</span><span id="dep-f-amount" style="color:var(--text);font-weight:600"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Processing Fee</span><span id="dep-f-fee" style="color:var(--gold);font-weight:600"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Excise Duty (15%)</span><span id="dep-f-tax" style="color:var(--text3)"></span></div>
+
+          <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text);font-weight:700">You'll Receive</span><span id="dep-f-recv" style="color:var(--green);font-family:var(--font-d);font-weight:800;font-size:14px"></span></div>
+
+        </div>
+
+      </div>
+
+      <div style="display:flex;gap:10px">
+
+        <button class="btn btn-ghost" style="flex:1" onclick="depBack1()">← Back</button>
+
+        <button class="btn btn-gold" style="flex:2" onclick="depNext2()" id="dep-next2">Proceed →</button>
+
+      </div>
+
+    </div>
+
+    <!-- Step 3: PIN confirm -->
+
+    <div id="dep-step3" style="display:none">
+
+      <div class="card-title" style="margin-bottom:20px">🔐 Confirm with PIN</div>
+
+      <div style="background:var(--gold-dim);border:1px solid rgba(232,160,32,0.25);border-radius:12px;padding:16px;margin-bottom:20px;text-align:center">
+
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Depositing</div>
+
+        <div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--gold)" id="dep-confirm-amount">UGX 0</div>
+
+        <div style="font-size:11px;color:var(--text3);margin-top:4px" id="dep-confirm-via">via MTN MoMo</div>
+
+      </div>
+
+      <div style="text-align:center;font-size:12px;color:var(--text3);margin-bottom:16px">Enter your 4-digit PIN to authorize</div>
+
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:20px" id="dep-pin-dots">
+
+        <div class="pin-dot" id="dpp0"></div><div class="pin-dot" id="dpp1"></div>
+
+        <div class="pin-dot" id="dpp2"></div><div class="pin-dot" id="dpp3"></div>
+
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:0 auto 16px">
+
+        <button class="pin-key" onclick="depPin('1')">1</button><button class="pin-key" onclick="depPin('2')">2</button><button class="pin-key" onclick="depPin('3')">3</button>
+
+        <button class="pin-key" onclick="depPin('4')">4</button><button class="pin-key" onclick="depPin('5')">5</button><button class="pin-key" onclick="depPin('6')">6</button>
+
+        <button class="pin-key" onclick="depPin('7')">7</button><button class="pin-key" onclick="depPin('8')">8</button><button class="pin-key" onclick="depPin('9')">9</button>
+
+        <button class="pin-key empty"></button><button class="pin-key" onclick="depPin('0')">0</button><button class="pin-key del" onclick="depPinDel()">⌫</button>
+
+      </div>
+
+      <div id="dep-pin-err" style="text-align:center;font-size:11px;color:var(--red);min-height:16px"></div>
+
+      <button class="btn btn-ghost btn-full" style="margin-top:10px" onclick="depBack2()">← Back</button>
+
+    </div>
+
+    <!-- Step 4: Success -->
+
+    <div id="dep-step4" class="success-screen">
+
+      <div class="success-circle">✅</div>
+
+      <div class="success-title">Deposit Successful!</div>
+
+      <div class="success-ref" id="dep-ref">TXN-000000</div>
+
+      <div class="receipt-box" id="dep-receipt"></div>
+
+      <div class="notif-item sms" id="dep-sms"></div>
+
+      <button class="btn btn-gold btn-full" onclick="depReset()">Make Another Deposit</button>
+
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="nav('wallet',document.querySelector('[data-page=wallet]'))">View Wallet</button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ SEND MONEY ══ -->
+
+<div class="page" id="page-send">
+
+  <div class="topbar">
+
+    <div class="topbar-left"><h1>📤 Send Money</h1><p>Transfer to MoMo or Bank Account</p></div>
+
+    <div class="topbar-right"><div class="score-pill">💰 <span id="snd-balance-show">UGX 0</span></div></div>
+
+  </div>
+
+  <div class="step-track">
+
+    <div class="step-item active" id="snd-s1"><div class="step-circle">1</div><div class="step-label">Recipient</div></div>
+
+    <div class="step-item" id="snd-s2"><div class="step-circle">2</div><div class="step-label">Amount</div></div>
+
+    <div class="step-item" id="snd-s3"><div class="step-circle">3</div><div class="step-label">PIN</div></div>
+
+    <div class="step-item" id="snd-s4"><div class="step-circle">✓</div><div class="step-label">Done</div></div>
+
+  </div>
+
+  <div class="card">
+
+    <div id="snd-step1">
+
+      <div class="card-title" style="margin-bottom:20px">👤 Recipient Details</div>
+
+      <div class="fg"><label class="fl">Send To</label>
+
+        <select class="fs" id="snd-method" onchange="updateSendMethod()">
+
+          <option value="mtn">📳 MTN MoMo Number</option>
+
+          <option value="airtel">📲 Airtel Money Number</option>
+
+          <option value="equity">🏦 Equity Bank Account</option>
+
+          <option value="centenary">🏦 Centenary Bank Account</option>
+
+          <option value="kcb">🏦 KCB Bank Account</option>
+
+          <option value="boa">🏦 Bank of Africa Account</option>
+
+          <option value="dfcu">🏦 DFCU Bank Account</option>
+
+          <option value="stanbic">🏦 Stanbic Bank Account</option>
+
+        </select>
+
+      </div>
+
+      <div class="fg"><label class="fl" id="snd-phone-label">Recipient Phone Number</label>
+
+        <div class="fi-group"><span class="fi-icon">📱</span>
+
+          <input class="fi with-icon" id="snd-phone" type="tel" placeholder="0701234567" oninput="lookupRecipient()"/>
+
+        </div>
+
+      </div>
+
+      <div id="snd-recipient-found" style="display:none;background:var(--green-dim);border:1px solid rgba(29,185,84,0.2);border-radius:10px;padding:12px;margin-bottom:12px;font-size:12px">
+
+        <div style="display:flex;align-items:center;gap:8px"><span style="font-size:18px">✅</span><div><div style="font-weight:700;color:var(--green)" id="snd-rec-name">Recipient Name</div><div style="color:var(--text3)" id="snd-rec-info">MTN · 0701234567</div></div></div>
+
+      </div>
+
+      <div class="fg"><label class="fl">Note / Reason (Optional)</label>
+
+        <input class="fi" id="snd-note" type="text" placeholder="e.g. School fees, Rent, Business"/>
+
+      </div>
+
+      <button class="btn btn-gold btn-full" onclick="sndNext1()" id="snd-next1">Continue →</button>
+
+    </div>
+
+    <div id="snd-step2" style="display:none">
+
+      <div class="card-title" style="margin-bottom:20px">💰 Enter Amount</div>
+
+      <div style="background:var(--surface2);border-radius:12px;padding:12px;margin-bottom:16px;font-size:12px" id="snd-rec-display"></div>
+
+      <div class="fg"><label class="fl">Amount to Send (UGX)</label>
+
+        <div class="fi-group"><span class="fi-icon">💵</span>
+
+          <input class="fi with-icon" id="snd-amount" type="number" placeholder="10000" min="500" oninput="calcSendFee()"/>
+
+          <span class="fi-suffix">UGX</span>
+
+        </div>
+
+      </div>
+
+      <!-- Quick amounts -->
+
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px">
+
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="setSndAmt(5000)">5K</button>
+
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="setSndAmt(10000)">10K</button>
+
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="setSndAmt(20000)">20K</button>
+
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="setSndAmt(50000)">50K</button>
+
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="setSndAmt(100000)">100K</button>
+
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:11px" onclick="setSndAmt(500000)">500K</button>
+
+      </div>
+
+      <div id="snd-fee-box" style="display:none">
+
+        <div style="background:var(--surface3);border-radius:10px;padding:12px;font-size:12px;line-height:2;margin-bottom:14px">
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Amount</span><span id="snd-f-amt" style="color:var(--text);font-weight:600"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Transaction Fee</span><span id="snd-f-fee" style="color:var(--gold)"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Excise Duty (15%)</span><span id="snd-f-tax" style="color:var(--text3)"></span></div>
+
+          <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="font-weight:700">Total Deducted</span><span id="snd-f-total" style="color:var(--red);font-family:var(--font-d);font-weight:800;font-size:14px"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Recipient Gets</span><span id="snd-f-recv" style="color:var(--green);font-weight:700"></span></div>
+
+        </div>
+
+      </div>
+
+      <div style="display:flex;gap:10px">
+
+        <button class="btn btn-ghost" style="flex:1" onclick="sndBack1()">← Back</button>
+
+        <button class="btn btn-gold" style="flex:2" onclick="sndNext2()">Review →</button>
+
+      </div>
+
+    </div>
+
+    <div id="snd-step3" style="display:none">
+
+      <div class="card-title" style="margin-bottom:16px">🔐 Authorize Transfer</div>
+
+      <div style="background:var(--surface2);border-radius:12px;padding:16px;margin-bottom:16px">
+
+        <div style="font-size:11px;color:var(--text3);margin-bottom:10px">Transaction Summary</div>
+
+        <div class="receipt-row" style="padding:4px 0;border-bottom:1px solid var(--border);margin-bottom:4px;font-size:12px;display:flex;justify-content:space-between"><span style="color:var(--text3)">To</span><span id="snd-sum-to" style="font-weight:600"></span></div>
+
+        <div class="receipt-row" style="padding:4px 0;border-bottom:1px solid var(--border);margin-bottom:4px;font-size:12px;display:flex;justify-content:space-between"><span style="color:var(--text3)">Amount</span><span id="snd-sum-amt" style="color:var(--gold);font-family:var(--font-d);font-weight:800"></span></div>
+
+        <div class="receipt-row" style="padding:4px 0;font-size:12px;display:flex;justify-content:space-between"><span style="color:var(--text3)">Fees</span><span id="snd-sum-fee" style="color:var(--text3)"></span></div>
+
+      </div>
+
+      <div style="text-align:center;font-size:12px;color:var(--text3);margin-bottom:14px">Enter PIN to authorize</div>
+
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px" id="snd-pin-dots">
+
+        <div class="pin-dot" id="spp0"></div><div class="pin-dot" id="spp1"></div>
+
+        <div class="pin-dot" id="spp2"></div><div class="pin-dot" id="spp3"></div>
+
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:0 auto 16px">
+
+        <button class="pin-key" onclick="sndPin('1')">1</button><button class="pin-key" onclick="sndPin('2')">2</button><button class="pin-key" onclick="sndPin('3')">3</button>
+
+        <button class="pin-key" onclick="sndPin('4')">4</button><button class="pin-key" onclick="sndPin('5')">5</button><button class="pin-key" onclick="sndPin('6')">6</button>
+
+        <button class="pin-key" onclick="sndPin('7')">7</button><button class="pin-key" onclick="sndPin('8')">8</button><button class="pin-key" onclick="sndPin('9')">9</button>
+
+        <button class="pin-key empty"></button><button class="pin-key" onclick="sndPin('0')">0</button><button class="pin-key del" onclick="sndPinDel()">⌫</button>
+
+      </div>
+
+      <div id="snd-pin-err" style="text-align:center;font-size:11px;color:var(--red);min-height:16px"></div>
+
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="sndBack2()">← Back</button>
+
+    </div>
+
+    <div id="snd-step4" class="success-screen">
+
+      <div class="success-circle">✅</div>
+
+      <div class="success-title">Transfer Sent!</div>
+
+      <div class="success-ref" id="snd-ref">TXN-000000</div>
+
+      <div class="receipt-box" id="snd-receipt"></div>
+
+      <div class="notif-item sms" id="snd-sms"></div>
+
+      <button class="btn btn-gold btn-full" onclick="sndReset()">Send Again</button>
+
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="nav('wallet',document.querySelector('[data-page=wallet]'))">View Wallet</button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ WITHDRAW ══ -->
+
+<div class="page" id="page-withdraw">
+
+  <div class="topbar">
+
+    <div class="topbar-left"><h1>💵 Withdraw</h1><p>Cash out to MoMo or Bank</p></div>
+
+    <div class="topbar-right"><div class="score-pill">💰 <span id="wdr-balance-show">UGX 0</span></div></div>
+
+  </div>
+
+  <div class="step-track">
+
+    <div class="step-item active" id="wdr-s1"><div class="step-circle">1</div><div class="step-label">Method</div></div>
+
+    <div class="step-item" id="wdr-s2"><div class="step-circle">2</div><div class="step-label">Amount</div></div>
+
+    <div class="step-item" id="wdr-s3"><div class="step-circle">3</div><div class="step-label">PIN</div></div>
+
+    <div class="step-item" id="wdr-s4"><div class="step-circle">✓</div><div class="step-label">Done</div></div>
+
+  </div>
+
+  <div class="card">
+
+    <div id="wdr-step1">
+
+      <div class="card-title" style="margin-bottom:20px">📤 Withdraw To</div>
+
+      <div class="provider-grid">
+
+        <div class="provider-card" id="wdr-mtn" onclick="selectProvider('wdr','mtn')">
+
+          <div class="provider-logo">📳</div><div class="provider-name">MTN MoMo</div><div class="provider-sub">Withdraw to wallet</div>
+
+          <div class="provider-badge mtn">MOMO</div>
+
+        </div>
+
+        <div class="provider-card" id="wdr-airtel" onclick="selectProvider('wdr','airtel')">
+
+          <div class="provider-logo">📲</div><div class="provider-name">Airtel Money</div><div class="provider-sub">Withdraw to wallet</div>
+
+          <div class="provider-badge airtel">AIRTEL</div>
+
+        </div>
+
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px">
+
+        <div class="provider-card" id="wdr-equity" onclick="selectProvider('wdr','equity')" style="padding:10px">
+
+          <div style="font-size:20px;margin-bottom:4px">🏦</div><div style="font-size:10px;font-weight:700">Equity</div><div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+        </div>
+
+        <div class="provider-card" id="wdr-centenary" onclick="selectProvider('wdr','centenary')" style="padding:10px">
+
+          <div style="font-size:20px;margin-bottom:4px">🏦</div><div style="font-size:10px;font-weight:700">Centenary</div><div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+        </div>
+
+        <div class="provider-card" id="wdr-kcb" onclick="selectProvider('wdr','kcb')" style="padding:10px">
+
+          <div style="font-size:20px;margin-bottom:4px">🏦</div><div style="font-size:10px;font-weight:700">KCB</div><div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+        </div>
+
+        <div class="provider-card" id="wdr-boa" onclick="selectProvider('wdr','boa')" style="padding:10px">
+
+          <div style="font-size:20px;margin-bottom:4px">🏦</div><div style="font-size:10px;font-weight:700">Bank of Africa</div><div class="provider-badge bank" style="font-size:8px">BANK</div>
+
+        </div>
+
+      </div>
+
+      <button class="btn btn-gold btn-full" style="margin-top:20px" onclick="wdrNext1()" id="wdr-next1" disabled>Continue →</button>
+
+    </div>
+
+    <div id="wdr-step2" style="display:none">
+
+      <div class="card-title" style="margin-bottom:20px">💵 Withdrawal Amount</div>
+
+      <div style="background:var(--surface2);border-radius:12px;padding:12px;margin-bottom:16px;font-size:12px" id="wdr-provider-display"></div>
+
+      <div style="background:var(--gold-dim);border:1px solid rgba(232,160,32,0.2);border-radius:10px;padding:10px;font-size:12px;margin-bottom:14px;text-align:center">
+
+        Available: <strong style="color:var(--gold);font-family:var(--font-d)" id="wdr-avail">UGX 0</strong>
+
+      </div>
+
+      <div class="fg"><label class="fl">Your Phone / Account Number</label>
+
+        <div class="fi-group"><span class="fi-icon">📱</span>
+
+          <input class="fi with-icon" id="wdr-phone" type="tel" placeholder="0701234567" oninput="calcWdrFee()"/>
+
+        </div>
+
+      </div>
+
+      <div class="fg"><label class="fl">Amount to Withdraw (UGX)</label>
+
+        <div class="fi-group"><span class="fi-icon">💵</span>
+
+          <input class="fi with-icon" id="wdr-amount" type="number" placeholder="50000" min="1000" oninput="calcWdrFee()"/>
+
+          <span class="fi-suffix">UGX</span>
+
+        </div>
+
+      </div>
+
+      <div id="wdr-fee-box" style="display:none">
+
+        <div style="background:var(--surface3);border-radius:10px;padding:12px;font-size:12px;line-height:2;margin-bottom:14px">
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Withdrawal Amount</span><span id="wdr-f-amt" style="font-weight:600"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Withdrawal Fee</span><span id="wdr-f-fee" style="color:var(--red)"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Excise Duty (15%)</span><span id="wdr-f-tax" style="color:var(--text3)"></span></div>
+
+          <div style="border-top:1px solid var(--border);margin:4px 0"></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="font-weight:700">Total Deducted</span><span id="wdr-f-total" style="color:var(--red);font-family:var(--font-d);font-weight:800;font-size:14px"></span></div>
+
+          <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">You'll Receive</span><span id="wdr-f-recv" style="color:var(--green);font-weight:700"></span></div>
+
+        </div>
+
+      </div>
+
+      <div style="display:flex;gap:10px">
+
+        <button class="btn btn-ghost" style="flex:1" onclick="wdrBack1()">← Back</button>
+
+        <button class="btn btn-gold" style="flex:2" onclick="wdrNext2()">Confirm →</button>
+
+      </div>
+
+    </div>
+
+    <div id="wdr-step3" style="display:none">
+
+      <div class="card-title" style="margin-bottom:16px">🔐 Authorize Withdrawal</div>
+
+      <div style="background:var(--red-dim);border:1px solid rgba(232,54,93,0.2);border-radius:12px;padding:16px;margin-bottom:20px;text-align:center">
+
+        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Withdrawing</div>
+
+        <div style="font-family:var(--font-d);font-size:28px;font-weight:800;color:var(--red)" id="wdr-confirm-amount">UGX 0</div>
+
+        <div style="font-size:11px;color:var(--text3);margin-top:4px" id="wdr-confirm-via">to MTN MoMo</div>
+
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:16px">
+
+        <div class="pin-dot" id="wpp0"></div><div class="pin-dot" id="wpp1"></div>
+
+        <div class="pin-dot" id="wpp2"></div><div class="pin-dot" id="wpp3"></div>
+
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:280px;margin:0 auto 16px">
+
+        <button class="pin-key" onclick="wdrPin('1')">1</button><button class="pin-key" onclick="wdrPin('2')">2</button><button class="pin-key" onclick="wdrPin('3')">3</button>
+
+        <button class="pin-key" onclick="wdrPin('4')">4</button><button class="pin-key" onclick="wdrPin('5')">5</button><button class="pin-key" onclick="wdrPin('6')">6</button>
+
+        <button class="pin-key" onclick="wdrPin('7')">7</button><button class="pin-key" onclick="wdrPin('8')">8</button><button class="pin-key" onclick="wdrPin('9')">9</button>
+
+        <button class="pin-key empty"></button><button class="pin-key" onclick="wdrPin('0')">0</button><button class="pin-key del" onclick="wdrPinDel()">⌫</button>
+
+      </div>
+
+      <div id="wdr-pin-err" style="text-align:center;font-size:11px;color:var(--red);min-height:16px"></div>
+
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="wdrBack2()">← Back</button>
+
+    </div>
+
+    <div id="wdr-step4" class="success-screen">
+
+      <div class="success-circle">💵</div>
+
+      <div class="success-title">Withdrawal Processed!</div>
+
+      <div class="success-ref" id="wdr-ref">TXN-000000</div>
+
+      <div class="receipt-box" id="wdr-receipt"></div>
+
+      <div class="notif-item sms" id="wdr-sms"></div>
+
+      <button class="btn btn-gold btn-full" onclick="wdrReset()">Withdraw Again</button>
+
+      <button class="btn btn-ghost btn-full" style="margin-top:8px" onclick="nav('wallet',document.querySelector('[data-page=wallet]'))">View Wallet</button>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ GUARDIAN AI ══ -->
+
+<div class="page" id="page-guardian">
+
+  <div class="topbar"><div class="topbar-left"><h1>🤖 Guardian AI</h1><p>Your personal financial advisor powered by AI</p></div></div>
+
+  <div class="g2">
+
+    <div class="card" style="height:500px;display:flex;flex-direction:column">
+
+      <div class="card-title">💬 Ask Guardian AI</div>
+
+      <div id="chat-log" style="flex:1;overflow-y:auto;font-size:12px;line-height:1.6;padding-right:4px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px">
+
+        <div style="background:var(--surface2);border-radius:12px 12px 12px 0;padding:12px;max-width:85%;align-self:flex-start">
+
+          👋 Hi! I'm FinGuard AI, your Uganda financial guardian. Ask me about budgeting, savings, MoMo safety, scam detection, or SACCOs!
+
+        </div>
+
+      </div>
+
+      <div style="display:flex;gap:8px">
+
+        <input class="fi" id="chat-input" type="text" placeholder="Ask about savings, MoMo, scams..." onkeydown="if(event.key==='Enter')sendChat()" style="flex:1"/>
+
+        <button class="btn btn-gold" onclick="sendChat()" style="padding:10px 16px">Send</button>
+
+      </div>
+
+    </div>
+
+    <div class="col">
+
+      <div class="card">
+
+        <div class="card-title">⚡ Quick Questions</div>
+
+        <div style="display:flex;flex-direction:column;gap:6px">
+
+          <button class="btn btn-ghost" style="text-align:left;padding:10px 12px;font-size:11px;border-radius:9px" onclick="quickAsk('How do I avoid MoMo scams in Uganda?')">🛡️ How to avoid MoMo scams?</button>
+
+          <button class="btn btn-ghost" style="text-align:left;padding:10px 12px;font-size:11px;border-radius:9px" onclick="quickAsk('What is the best SACCO in Uganda for saving?')">🏛️ Best SACCOs in Uganda?</button>
+
+          <button class="btn btn-ghost" style="text-align:left;padding:10px 12px;font-size:11px;border-radius:9px" onclick="quickAsk('How can I save money as a student in Uganda?')">📚 Save money as a student?</button>
+
+          <button class="btn btn-ghost" style="text-align:left;padding:10px 12px;font-size:11px;border-radius:9px" onclick="quickAsk('Explain the 50/30/20 budget rule for Uganda')">🎯 50/30/20 rule explained?</button>
+
+          <button class="btn btn-ghost" style="text-align:left;padding:10px 12px;font-size:11px;border-radius:9px" onclick="quickAsk('What are MTN MoMo withdrawal charges in Uganda?')">💰 MTN MoMo fees?</button>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ BUDGET ══ -->
+
+<div class="page" id="page-budget">
+
+  <div class="topbar"><div class="topbar-left"><h1>🎯 Budget Planner</h1><p>Smart Uganda budget management</p></div></div>
+
+  <div class="g2">
+
+    <div class="card">
+
+      <div class="card-title">📊 Monthly Income</div>
+
+      <div class="fg"><label class="fl">Monthly Income (UGX)</label>
+
+        <div class="fi-group"><span class="fi-icon">💵</span>
+
+          <input class="fi with-icon" id="income" type="number" placeholder="800000" oninput="updateBudget()"/>
+
+        </div>
+
+      </div>
+
+      <div id="budget-breakdown" style="display:none">
+
+        <div style="font-size:11px;font-weight:600;color:var(--text2);margin-bottom:10px">50/30/20 Rule (Uganda Adapted)</div>
+
+        <div class="bar-chart" id="budget-bars"></div>
+
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-title">📈 Monthly Projection</div>
+
+      <canvas id="projChart" height="160"></canvas>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ EXPENSES ══ -->
+
+<div class="page" id="page-expenses">
+
+  <div class="topbar"><div class="topbar-left"><h1>💸 Expense Tracker</h1><p>Track every shilling</p></div></div>
+
+  <div class="g2">
+
+    <div class="card">
+
+      <div class="card-title">+ Add Expense</div>
+
+      <div class="fg"><label class="fl">What did you spend on?</label>
+
+        <input class="fi" id="exp-desc" type="text" placeholder="e.g. Boda boda, Lunch, Airtime"/>
+
+      </div>
+
+      <div class="form-row">
+
+        <div class="fg"><label class="fl">Amount (UGX)</label><input class="fi" id="exp-amt" type="number" placeholder="5000"/></div>
+
+        <div class="fg"><label class="fl">Category</label>
+
+          <select class="fs" id="exp-cat">
+
+            <option>🍔 Food</option><option>🚌 Transport</option><option>🏠 Rent/Housing</option>
+
+            <option>📱 Airtime/Data</option><option>📚 Education</option><option>🏥 Health</option>
+
+            <option>👗 Clothing</option><option>⚡ Utilities</option><option>🎮 Entertainment</option><option>💼 Business</option><option>🎁 Other</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <button class="btn btn-gold btn-full" onclick="addExpense()">Add Expense</button>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-title">📊 Spending Breakdown</div>
+
+      <canvas id="expChart" height="200"></canvas>
+
+    </div>
+
+  </div>
+
+  <div class="card" style="margin-top:14px">
+
+    <div class="card-title">💸 Recent Expenses <span class="pill pill-red" id="exp-total-pill">UGX 0</span></div>
+
+    <div id="exp-list"><div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">No expenses yet. Add your first!</div></div>
+
+  </div>
+
+</div>
+
+<!-- ══ SAVINGS ══ -->
+
+<div class="page" id="page-savings">
+
+  <div class="topbar"><div class="topbar-left"><h1>🏦 Savings Goals</h1><p>Save towards your dreams</p></div></div>
+
+  <div class="g2">
+
+    <div class="card">
+
+      <div class="card-title">+ New Savings Goal</div>
+
+      <div class="fg"><label class="fl">Goal Name</label><input class="fi" id="goal-name" type="text" placeholder="e.g. School Fees, New Phone, Land"/></div>
+
+      <div class="form-row">
+
+        <div class="fg"><label class="fl">Target Amount (UGX)</label><input class="fi" id="goal-target" type="number" placeholder="1000000"/></div>
+
+        <div class="fg"><label class="fl">Deadline</label><input class="fi" id="goal-date" type="date"/></div>
+
+      </div>
+
+      <button class="btn btn-gold btn-full" onclick="addGoal()">Create Goal</button>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-title">💡 Savings Tips for Uganda</div>
+
+      <div style="font-size:12px;color:var(--text2);line-height:1.8">
+
+        <div>✅ Save in a SACCO for 13-18% interest</div>
+
+        <div>✅ Use FinGuard wallet — no charges to deposit</div>
+
+        <div>✅ MTN MoMo Savings earns interest too</div>
+
+        <div>✅ Save before you spend (pay yourself first)</div>
+
+        <div>✅ Group savings (Chama) builds discipline</div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <div id="goals-list" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px"></div>
+
+</div>
+
+<!-- ══ SACCO ══ -->
+
+<div class="page" id="page-sacco">
+
+  <div class="topbar"><div class="topbar-left"><h1>🏛️ SACCO Finder</h1><p>Find trusted SACCOs across Uganda</p></div></div>
+
+  <div class="g2">
+
+    <div class="col">
+
+      <div class="card">
+
+        <div class="card-title">🏛️ Top Uganda SACCOs</div>
+
+        <div class="sacco-card"><div class="sc-header"><div class="sc-logo">🏛️</div><div><div class="sc-name">UGAFODE Microfinance</div><div class="sc-rate">14% interest p.a.</div></div></div><div class="sc-meta"><span>📍 Kampala & branches</span><span>💰 Min UGX 20,000</span></div><button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:11px;padding:8px" onclick="joinSacco('UGAFODE')">Enquire →</button></div>
+
+        <div class="sacco-card"><div class="sc-header"><div class="sc-logo">🌾</div><div><div class="sc-name">Centenary Rural Dev</div><div class="sc-rate">13% interest p.a.</div></div></div><div class="sc-meta"><span>📍 Nation-wide</span><span>💰 Min UGX 10,000</span></div><button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:11px;padding:8px" onclick="joinSacco('Centenary Rural Dev')">Enquire →</button></div>
+
+        <div class="sacco-card"><div class="sc-header"><div class="sc-logo">🎓</div><div><div class="sc-name">Teachers SACCO</div><div class="sc-rate">15% interest p.a.</div></div></div><div class="sc-meta"><span>📍 Kampala, Jinja</span><span>💰 Min UGX 5,000</span></div><button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:11px;padding:8px" onclick="joinSacco('Teachers SACCO')">Enquire →</button></div>
+
+        <div class="sacco-card"><div class="sc-header"><div class="sc-logo">💼</div><div><div class="sc-name">UMEME Staff SACCO</div><div class="sc-rate">16% interest p.a.</div></div></div><div class="sc-meta"><span>📍 Kampala</span><span>💰 Min UGX 30,000</span></div><button class="btn btn-ghost" style="width:100%;margin-top:8px;font-size:11px;padding:8px" onclick="joinSacco('UMEME SACCO')">Enquire →</button></div>
+
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-title">📊 SACCO Calculator</div>
+
+      <div class="fg"><label class="fl">Monthly Savings (UGX)</label><input class="fi" id="sacco-monthly" type="number" placeholder="100000" oninput="calcSacco()"/></div>
+
+      <div class="form-row">
+
+        <div class="fg"><label class="fl">Duration (months)</label><input class="fi" id="sacco-months" type="number" placeholder="12" oninput="calcSacco()"/></div>
+
+        <div class="fg"><label class="fl">Interest Rate (%)</label><input class="fi" id="sacco-rate" type="number" placeholder="14" oninput="calcSacco()"/></div>
+
+      </div>
+
+      <div id="sacco-result" style="display:none;background:var(--green-dim);border:1px solid rgba(29,185,84,0.2);border-radius:10px;padding:14px;font-size:12px;line-height:2">
+
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Total Saved</span><span id="sr-saved" style="font-weight:700;color:var(--text)"></span></div>
+
+        <div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Interest Earned</span><span id="sr-interest" style="font-weight:700;color:var(--teal)"></span></div>
+
+        <div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:var(--text)">Total Payout</span><span id="sr-total" style="font-weight:800;color:var(--green);font-family:var(--font-d)"></span></div>
+
+      </div>
+
+      <canvas id="saccoChart" height="160" style="margin-top:14px"></canvas>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ SCAM SHIELD ══ -->
+
+<div class="page" id="page-scam">
+
+  <div class="topbar"><div class="topbar-left"><h1>🛡️ Scam Shield 2.0</h1><p>AI-powered Uganda scam detection</p></div></div>
+
+  <div class="g2">
+
+    <div class="card">
+
+      <div class="card-title">🔍 Check a Message or Number</div>
+
+      <div class="fg"><label class="fl">Paste Suspicious Message or Number</label>
+
+        <textarea class="fta" id="scam-input" placeholder="Paste the suspicious message, phone number, or transaction here..." rows="5"></textarea>
+
+      </div>
+
+      <button class="btn btn-red btn-full" onclick="checkScam()">🛡️ Analyze for Scam</button>
+
+      <div id="scam-result" style="margin-top:14px;display:none"></div>
+
+      <div id="bou-section" style="display:none;margin-top:12px">
+
+        <div style="background:var(--surface2);border-radius:10px;padding:12px;font-size:12px;margin-bottom:10px">
+
+          <strong style="color:var(--gold)">🏛️ Report to Bank of Uganda</strong><br>
+
+          <span style="color:var(--text3)">Report this scam to protect other Ugandans</span>
+
+        </div>
+
+        <button class="btn btn-gold btn-full" onclick="submitBou()">Report to BoU Fraud Unit</button>
+
+      </div>
+
+    </div>
+
+    <div class="col">
+
+      <div class="card">
+
+        <div class="card-title">⚠️ Common Uganda Scams</div>
+
+        <div style="font-size:11px;line-height:2;color:var(--text2)">
+
+          <div>🔴 <strong>"Your MoMo PIN expired"</strong> — Always fake</div>
+
+          <div>🔴 <strong>"You won a prize, pay to claim"</strong> — Never pay</div>
+
+          <div>🔴 <strong>Wrong number sent money</strong> — MoMo reversal scam</div>
+
+          <div>🔴 <strong>OTP requested via call</strong> — NEVER share OTP</div>
+
+          <div>🔴 <strong>Job offer asks for deposit</strong> — Recruitment fraud</div>
+
+          <div>🔴 <strong>Investment 300% returns</strong> — Pyramid scheme</div>
+
+        </div>
+
+      </div>
+
+      <div class="card">
+
+        <div class="card-title">📊 Detection Stats</div>
+
+        <div style="text-align:center;padding:10px">
+
+          <div style="font-family:var(--font-d);font-size:32px;font-weight:800;color:var(--red)" id="scam-count">0</div>
+
+          <div style="font-size:11px;color:var(--text3)">Scams Blocked</div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- ══ LEARN ══ -->
+
+<div class="page" id="page-learn">
+
+  <div class="topbar"><div class="topbar-left"><h1>📚 Financial Literacy</h1><p>Learn, earn points, master your money</p></div></div>
+
+  <div class="g3" id="lessons-grid">
+
+    <div class="card" style="cursor:pointer;transition:transform 0.2s;border-color:var(--gold)" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'" onclick="openLesson(0)">
+
+      <div style="font-size:36px;margin-bottom:10px">💰</div>
+
+      <div style="font-family:var(--font-d);font-weight:700;margin-bottom:6px">MoMo Safety 101</div>
+
+      <div style="font-size:11px;color:var(--text3);line-height:1.6">Learn how to protect your MTN and Airtel Mobile Money from fraud</div>
+
+      <div class="pill pill-gold" style="margin-top:10px">+30 pts</div>
+
+    </div>
+
+    <div class="card" style="cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'" onclick="openLesson(1)">
+
+      <div style="font-size:36px;margin-bottom:10px">🎯</div>
+
+      <div style="font-family:var(--font-d);font-weight:700;margin-bottom:6px">Budget Like a Pro</div>
+
+      <div style="font-size:11px;color:var(--text3);line-height:1.6">Master the 50/30/20 rule adapted for Uganda's unique economy</div>
+
+      <div class="pill pill-teal" style="margin-top:10px">+25 pts</div>
+
+    </div>
+
+    <div class="card" style="cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'" onclick="openLesson(2)">
+
+      <div style="font-size:36px;margin-bottom:10px">🏛️</div>
+
+      <div style="font-family:var(--font-d);font-weight:700;margin-bottom:6px">SACCOs & Investing</div>
+
+      <div style="font-size:11px;color:var(--text3);line-height:1.6">How to use SACCOs to grow wealth and access credit in Uganda</div>
+
+      <div class="pill pill-green" style="margin-top:10px">+35 pts</div>
+
+    </div>
+
+    <div class="card" style="cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'" onclick="openLesson(3)">
+
+      <div style="font-size:36px;margin-bottom:10px">🛡️</div>
+
+      <div style="font-family:var(--font-d);font-weight:700;margin-bottom:6px">Scam Detection</div>
+
+      <div style="font-size:11px;color:var(--text3);line-height:1.6">Recognize and report the most dangerous financial scams in Uganda</div>
+
+      <div class="pill pill-red" style="margin-top:10px">+20 pts</div>
+
+    </div>
+
+    <div class="card" style="cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'" onclick="openLesson(4)">
+
+      <div style="font-size:36px;margin-bottom:10px">🏦</div>
+
+      <div style="font-family:var(--font-d);font-weight:700;margin-bottom:6px">Banking in Uganda</div>
+
+      <div style="font-size:11px;color:var(--text3);line-height:1.6">Understanding Uganda's banking system: Equity, Centenary, KCB and more</div>
+
+      <div class="pill pill-blue" style="margin-top:10px">+25 pts</div>
+
+    </div>
+
+    <div class="card" style="cursor:pointer;transition:transform 0.2s" onmouseover="this.style.transform='translateY(-3px)'" onmouseout="this.style.transform='translateY(0)'" onclick="openLesson(5)">
+
+      <div style="font-size:36px;margin-bottom:10px">📈</div>
+
+      <div style="font-family:var(--font-d);font-weight:700;margin-bottom:6px">Growing Your Wealth</div>
+
+      <div style="font-size:11px;color:var(--text3);line-height:1.6">Compound interest, land investment, and long-term wealth building in Uganda</div>
+
+      <div class="pill pill-gold" style="margin-top:10px">+40 pts</div>
+
+    </div>
+
+  </div>
+
+  <!-- Lesson modal area -->
+
+  <div id="lesson-modal" style="display:none"></div>
+
+</div>
+
+<!-- ══ GAMIFY ══ -->
+
+<div class="page" id="page-gamify">
+
+  <div class="topbar"><div class="topbar-left"><h1>🏆 Guardian Levels</h1><p>Your financial mastery journey</p></div></div>
+
+  <div class="g2">
+
+    <div class="card">
+
+      <div class="card-title">⭐ Your Level</div>
+
+      <div style="text-align:center;padding:10px 0">
+
+        <div style="font-size:48px;margin-bottom:8px" id="level-emoji">🌱</div>
+
+        <div style="font-family:var(--font-d);font-size:22px;font-weight:800;color:var(--gold)" id="level-name">Beginner</div>
+
+        <div style="font-size:13px;color:var(--text3);margin-top:4px"><span id="level-pts">0</span> / <span id="level-max">100</span> pts</div>
+
+        <div style="background:var(--border2);border-radius:10px;height:8px;margin:14px 0;overflow:hidden"><div id="level-bar" style="height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:10px;transition:width 0.8s ease;width:0%"></div></div>
+
+        <div style="font-size:11px;color:var(--text3)" id="level-next">Level up: earn more points!</div>
+
+      </div>
+
+    </div>
+
+    <div class="card">
+
+      <div class="card-title">📊 Points History</div>
+
+      <canvas id="ptsChart" height="180"></canvas>
+
+    </div>
+
+  </div>
+
+  <div class="card" style="margin-top:14px">
+
+    <div class="card-title">🏅 Badges</div>
+
+    <div class="badge-grid" id="badges-grid"></div>
+
+  </div>
+
+</div>
+
+</main>
+
+</div>
+
+<!-- TOAST -->
+
+<div class="toast" id="toast" role="alert" aria-live="polite">
+
+  <div id="toast-icon">✅</div>
+
+  <div id="toast-msg">Saved!</div>
+
+</div>
+
+<!-- LESSON MODAL -->
+
+<div id="modal-overlay" style="display:none;position:fixed;inset:0;background:rgba(5,10,14,0.9);backdrop-filter:blur(10px);z-index:8000;overflow-y:auto;padding:20px">
+
+  <div style="max-width:600px;margin:40px auto;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:32px" id="modal-content"></div>
+
+</div>
+
+<script>
+
+// ══════════════════════════════════════════════════════════
+
+// CORE STATE & STORAGE
+
+// ══════════════════════════════════════════════════════════
+
+const DEFAULT_STATE = {
+
+  expenses:[],goals:[],points:0,lessonsRead:[],scamsBlocked:0,
+
+  transactions:[],walletBalance:0,totalIn:0,totalOut:0,
+
+  badges:{},pin:'1234',accountNumber:'',userName:'',userPhone:'',
+
+  notifications:[]
+
+};
+
+let state = loadState();
+
+let currentUser = null;
+
+function loadState(){
+
+  try{const s=localStorage.getItem('finguard_ug_v3');return s?{...DEFAULT_STATE,...JSON.parse(s)}:{...DEFAULT_STATE}}
+
+  catch(e){return{...DEFAULT_STATE}}
+
+}
+
+function saveState(){
+
+  try{localStorage.setItem('finguard_ug_v3',JSON.stringify(state))}catch(e){}
+
+}
+
+// PROVIDER META
+
+const PROVIDERS = {
+
+  mtn:{name:'MTN MoMo',emoji:'📳',color:'#FFCC00',textColor:'#1a1a1a',prefix:'256'},
+
+  airtel:{name:'Airtel Money',emoji:'📲',color:'#E40000',textColor:'#fff',prefix:'256'},
+
+  equity:{name:'Equity Bank',emoji:'🏦',color:'#C0392B',textColor:'#fff',prefix:'256'},
+
+  centenary:{name:'Centenary Bank',emoji:'🏦',color:'#1565C0',textColor:'#fff',prefix:'256'},
+
+  kcb:{name:'KCB Bank Uganda',emoji:'🏦',color:'#1B5E20',textColor:'#fff',prefix:'256'},
+
+  boa:{name:'Bank of Africa',emoji:'🏦',color:'#283593',textColor:'#fff',prefix:'256'},
+
+  dfcu:{name:'DFCU Bank',emoji:'🏦',color:'#4A148C',textColor:'#fff',prefix:'256'},
+
+  stanbic:{name:'Stanbic Bank',emoji:'🏦',color:'#004D40',textColor:'#fff',prefix:'256'},
+
+  absa:{name:'ABSA Bank',emoji:'🏦',color:'#C62828',textColor:'#fff',prefix:'256'},
+
+  postbank:{name:'PostBank Uganda',emoji:'🏦',color:'#E65100',textColor:'#fff',prefix:'256'},
+
+};
+
+// MTN MoMo real fee bands (Uganda 2024)
+
+const MOMO_FEES = {
+
+  deposit:[{max:5000,fee:0},{max:15000,fee:0},{max:30000,fee:0},{max:Infinity,fee:0}],
+
+  send:[{max:2500,fee:250},{max:5000,fee:500},{max:15000,fee:900},{max:30000,fee:1250},{max:60000,fee:1750},{max:125000,fee:2250},{max:250000,fee:3000},{max:500000,fee:5000},{max:1000000,fee:8500},{max:Infinity,fee:12000}],
+
+  withdraw:[{max:2500,fee:500},{max:5000,fee:700},{max:15000,fee:1500},{max:30000,fee:2000},{max:60000,fee:3000},{max:125000,fee:4500},{max:250000,fee:6000},{max:500000,fee:8000},{max:1000000,fee:11000},{max:Infinity,fee:16000}],
+
+  bank:[{max:Infinity,fee:5000}]
+
+};
+
+function getFee(type,amt,provider){
+
+  const bands=MOMO_FEES[provider==='mtn'||provider==='airtel'?type:'bank']||MOMO_FEES.bank;
+
+  const b=bands.find(x=>amt<=x.max)||bands[bands.length-1];
+
+  return b.fee;
+
+}
+
+function fmt(n){return'UGX '+(Math.round(n)||0).toLocaleString('en-UG')}
+
+function genRef(){return'FG'+Date.now().toString().slice(-8).toUpperCase()}
+
+function genTime(){return new Date().toLocaleString('en-UG',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+
+// ══════════════════════════════════════════════════════════
+
+// AUTH
+
+// ══════════════════════════════════════════════════════════
+
+const DEMO_USERS = [{phone:'0701234567',pass:'uganda123',name:'Amara Nakato',nin:'CM9001234567XXXX',pin:'1234'}];
+
+function switchAuthTab(tab){
+
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',['login','register'][i]===tab));
+
+  document.querySelectorAll('.auth-panel').forEach((p,i)=>p.classList.toggle('active',['auth-login','auth-register'][i]==='auth-'+tab));
+
+}
+
+function doLogin(){
+
+  const phone=document.getElementById('ln-phone').value.trim();
+
+  const pass=document.getElementById('ln-pass').value;
+
+  const user=DEMO_USERS.find(u=>u.phone===phone&&u.pass===pass);
+
+  if(!user){toast('Invalid phone or password. Try demo credentials.','❌');return;}
+
+  currentUser=user;
+
+  if(!state.accountNumber)state.accountNumber='FG'+Math.random().toString().slice(2,9).toUpperCase();
+
+  if(!state.userName)state.userName=user.name;
+
+  if(!state.userPhone)state.userPhone=user.phone;
+
+  state.pin=user.pin;
+
+  saveState();
+
+  document.getElementById('auth-screen').classList.add('hidden');
+
+  showPinScreen('login');
+
+}
+
+function doRegister(){
+
+  const first=document.getElementById('rg-first').value.trim();
+
+  const last=document.getElementById('rg-last').value.trim();
+
+  const phone=document.getElementById('rg-phone').value.trim();
+
+  const nin=document.getElementById('rg-nin').value.trim().toUpperCase();
+
+  const pass=document.getElementById('rg-pass').value;
+
+  const pass2=document.getElementById('rg-pass2').value;
+
+  const agree=document.getElementById('rg-agree').checked;
+
+  if(!first||!last||!phone||!nin){toast('Please fill all fields','⚠️');return;}
+
+  if(phone.length<10){toast('Enter valid phone number','⚠️');return;}
+
+  if(nin.length<14){toast('NIN must be 14 characters','⚠️');return;}
+
+  if(pass!==pass2){toast('Passwords do not match','❌');return;}
+
+  if(pass.length<6){toast('Password must be 6+ characters','⚠️');return;}
+
+  if(!agree){toast('Please accept Terms of Service','⚠️');return;}
+
+  const user={phone,pass,name:first+' '+last,nin,pin:'1234'};
+
+  DEMO_USERS.push(user);
+
+  currentUser=user;
+
+  state.accountNumber='FG'+Math.random().toString().slice(2,9).toUpperCase();
+
+  state.userName=user.name;
+
+  state.userPhone=phone;
+
+  state.pin='1234';
+
+  state.walletBalance=0;
+
+  saveState();
+
+  document.getElementById('auth-screen').classList.add('hidden');
+
+  showPinScreen('setup');
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// PIN MANAGEMENT
+
+// ══════════════════════════════════════════════════════════
+
+let pinBuf='';
+
+let pinMode='login'; // 'login'|'setup'|'confirm_deposit'|'confirm_send'|'confirm_wdr'
+
+let pinSetupFirst='';
+
+function showPinScreen(mode){
+
+  pinMode=mode;pinBuf='';
+
+  const screen=document.getElementById('pin-screen');
+
+  const sub=document.getElementById('pin-subtext');
+
+  if(mode==='setup'){sub.innerHTML='Create your 4-digit PIN to secure your account';}
+
+  else if(mode==='setup2'){sub.innerHTML='Confirm your PIN one more time';}
+
+  else{sub.innerHTML='Enter your PIN to continue';}
+
+  document.getElementById('pin-error').textContent='';
+
+  updatePinDots('pin-dots','pd');
+
+  screen.classList.remove('hidden');
+
+}
+
+function pinPress(d){
+
+  if(pinBuf.length>=4)return;
+
+  pinBuf+=d;
+
+  updatePinDots('pin-dots','pd');
+
+  if(pinBuf.length===4)setTimeout(()=>processPinInput(),150);
+
+}
+
+function pinDel(){pinBuf=pinBuf.slice(0,-1);updatePinDots('pin-dots','pd')}
+
+function updatePinDots(containerId,prefix){
+
+  const count=document.getElementById(containerId)?document.getElementById(containerId).children.length:4;
+
+  for(let i=0;i<4;i++){
+
+    const d=document.getElementById(prefix+i);
+
+    if(d){d.className='pin-dot'+(i<pinBuf.length?' filled':'');}
+
+  }
+
+}
+
+function processPinInput(){
+
+  if(pinMode==='setup'){
+
+    pinSetupFirst=pinBuf;pinBuf='';
+
+    document.getElementById('pin-subtext').textContent='Confirm your PIN';
+
+    updatePinDots('pin-dots','pd');
+
+    pinMode='setup2';return;
+
+  }
+
+  if(pinMode==='setup2'){
+
+    if(pinBuf!==pinSetupFirst){
+
+      document.getElementById('pin-error').textContent='PINs do not match. Try again.';
+
+      for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.className='pin-dot error';}
+
+      pinBuf='';setTimeout(()=>{updatePinDots('pin-dots','pd');document.getElementById('pin-error').textContent='';},700);
+
+      return;
+
+    }
+
+    state.pin=pinBuf;saveState();
+
+    document.getElementById('pin-screen').classList.add('hidden');
+
+    initApp();toast('PIN set! Welcome to FinGuard 🎉','🔐');return;
+
+  }
+
+  if(pinBuf===state.pin){
+
+    document.getElementById('pin-screen').classList.add('hidden');
+
+    initApp();
+
+  } else {
+
+    document.getElementById('pin-error').textContent='Wrong PIN. Try again.';
+
+    for(let i=0;i<4;i++){const d=document.getElementById('pd'+i);if(d)d.className='pin-dot error';}
+
+    pinBuf='';
+
+    setTimeout(()=>{updatePinDots('pin-dots','pd');document.getElementById('pin-error').textContent='';},700);
+
+  }
+
+}
+
+function pinForgot(){toast('Biometric authentication not yet enabled in beta','ℹ️')}
+
+// Inline PIN pads (deposit/send/withdraw)
+
+function makeInlinePinHandler(prefix,dotPrefix,onSuccess,errId){
+
+  let buf='';
+
+  return {
+
+    press(d){
+
+      if(buf.length>=4)return;buf+=d;
+
+      updateInlineDots(dotPrefix,buf);
+
+      if(buf.length===4)setTimeout(()=>{
+
+        if(buf===state.pin){buf='';onSuccess();}
+
+        else{
+
+          document.getElementById(errId).textContent='Wrong PIN. Try again.';
+
+          for(let i=0;i<4;i++){const d=document.getElementById(dotPrefix+i);if(d)d.className='pin-dot error';}
+
+          buf='';setTimeout(()=>{updateInlineDots(dotPrefix,'');document.getElementById(errId).textContent='';},700);
+
+        }
+
+      },150);
+
+    },
+
+    del(){buf=buf.slice(0,-1);updateInlineDots(dotPrefix,buf);}
+
+  };
+
+}
+
+function updateInlineDots(prefix,buf){
+
+  for(let i=0;i<4;i++){const d=document.getElementById(prefix+i);if(d)d.className='pin-dot'+(i<buf.length?' filled':'');}
+
+}
+
+// PIN handlers for each flow
+
+let depPinH,sndPinH,wdrPinH;
+
+function depPin(d){depPinH.press(d);}
+
+function depPinDel(){depPinH.del();}
+
+function sndPin(d){sndPinH.press(d);}
+
+function sndPinDel(){sndPinH.del();}
+
+function wdrPin(d){wdrPinH.press(d);}
+
+function wdrPinDel(){wdrPinH.del();}
+
+function lockApp(){
+
+  showPinScreen('login');
+
+  toast('App locked','🔒');
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// APP INIT
+
+// ══════════════════════════════════════════════════════════
+
+function initApp(){
+
+  setDate();updateSidebar();updateDashboard();renderTxList();renderGoals();renderBadges();updateGamifyUI();
+
+  if(state.walletBalance===0&&state.transactions.length===0)seedDemoTxns();
+
+}
+
+function seedDemoTxns(){
+
+  // Give the user a small starting demo balance to play with
+
+  const demo=[
+
+    {ref:'FG20260601A',type:'deposit',provider:'mtn',amount:150000,fee:0,net:150000,note:'Opening deposit',time:'01 Jun 2026, 09:12 AM',status:'success'},
+
+    {ref:'FG20260602B',type:'send',provider:'airtel',amount:20000,fee:900+135,net:21035,recipient:'Grace Namukasa',phone:'0752000001',note:'Lunch money',time:'02 Jun 2026, 12:44 PM',status:'success'},
+
+    {ref:'FG20260603C',type:'deposit',provider:'equity',amount:500000,fee:0,net:500000,note:'Salary June',time:'03 Jun 2026, 08:00 AM',status:'success'},
+
+    {ref:'FG20260604D',type:'withdraw',provider:'mtn',amount:80000,fee:3000+450,net:83450,note:'Airtime & data',time:'04 Jun 2026, 03:20 PM',status:'success'},
+
+  ];
+
+  demo.forEach(t=>state.transactions.push(t));
+
+  // Compute balance from transactions
+
+  recalcBalance();
+
+  saveState();updateDashboard();renderTxList();updateSidebar();
+
+}
+
+function recalcBalance(){
+
+  let bal=0,totalIn=0,totalOut=0;
+
+  state.transactions.forEach(t=>{
+
+    if(t.type==='deposit'){bal+=t.amount;totalIn+=t.amount;}
+
+    else if(t.type==='send'||t.type==='withdraw'){bal-=t.net;totalOut+=t.net;}
+
+    else if(t.type==='save'){bal-=t.amount;}
+
+  });
+
+  state.walletBalance=Math.max(0,bal);
+
+  state.totalIn=totalIn;state.totalOut=totalOut;
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// DEPOSIT FLOW
+
+// ══════════════════════════════════════════════════════════
+
+let depProvider=null,depPinBuf='';
+
+function selectProvider(flow,p){
+
+  depProvider=p;
+
+  document.querySelectorAll('[id^="'+flow+'-"]').forEach(el=>{
+
+    if(el.classList.contains('provider-card'))el.classList.remove('selected');
+
+  });
+
+  const el=document.getElementById(flow+'-'+p);
+
+  if(el)el.classList.add('selected');
+
+  const btn=document.getElementById(flow+'-next1');
+
+  if(btn)btn.disabled=false;
+
+}
+
+function depNext1(){
+
+  if(!depProvider){toast('Please select a provider','⚠️');return;}
+
+  const p=PROVIDERS[depProvider];
+
+  document.getElementById('dep-provider-display').innerHTML=`<span style="font-size:24px">${p.emoji}</span><div><div style="font-weight:700;font-size:13px">${p.name}</div><div style="font-size:10px;color:var(--text3)">Deposit funds from ${p.name}</div></div>`;
+
+  goDepStep(2);
+
+}
+
+function depBack1(){depProvider=null;document.querySelectorAll('[id^="dep-"].provider-card').forEach(e=>e.classList.remove('selected'));document.getElementById('dep-next1').disabled=true;goDepStep(1);}
+
+function depNext2(){
+
+  const phone=document.getElementById('dep-phone').value.trim();
+
+  const amt=parseFloat(document.getElementById('dep-amount').value);
+
+  if(!phone){toast('Enter your phone/account number','⚠️');return;}
+
+  if(!amt||amt<1000){toast('Minimum deposit is UGX 1,000','⚠️');return;}
+
+  const fee=getFee('deposit',amt,depProvider);
+
+  const tax=Math.round(fee*0.15);
+
+  const net=amt-fee-tax;
+
+  document.getElementById('dep-confirm-amount').textContent=fmt(net);
+
+  document.getElementById('dep-confirm-via').textContent='via '+PROVIDERS[depProvider].name+' ('+phone+')';
+
+  depPinH=makeInlinePinHandler('dep','dpp',()=>processDeposit(amt,phone,fee,tax,net),'dep-pin-err');
+
+  updateInlineDots('dpp','');
+
+  goDepStep(3);
+
+}
+
+function depBack2(){goDepStep(2)}
+
+function goDepStep(n){
+
+  for(let i=1;i<=4;i++){
+
+    document.getElementById('dep-step'+i).style.display=n===i?(n===4?'':'block'):'none';
+
+    if(n===4)document.getElementById('dep-step4').className='success-screen show';
+
+    const si=document.getElementById('dep-s'+i);
+
+    if(si){si.className='step-item'+(n>i?' done':n===i?' active':'');}
+
+  }
+
+}
+
+function calcDepFee(){
+
+  const amt=parseFloat(document.getElementById('dep-amount').value)||0;
+
+  if(amt<1000){document.getElementById('dep-fee-box').style.display='none';return;}
+
+  const fee=getFee('deposit',amt,depProvider||'mtn');
+
+  const tax=Math.round(fee*0.15);
+
+  const net=amt-fee-tax;
+
+  document.getElementById('dep-fee-box').style.display='block';
+
+  document.getElementById('dep-f-amount').textContent=fmt(amt);
+
+  document.getElementById('dep-f-fee').textContent=fee===0?'Free':fmt(fee);
+
+  document.getElementById('dep-f-tax').textContent=fmt(tax);
+
+  document.getElementById('dep-f-recv').textContent=fmt(net);
+
+}
+
+function processDeposit(amt,phone,fee,tax,net){
+
+  const ref=genRef();
+
+  const t={ref,type:'deposit',provider:depProvider,amount:amt,fee:fee+tax,net,phone,note:'Deposit via '+PROVIDERS[depProvider].name,time:genTime(),status:'success'};
+
+  state.transactions.unshift(t);
+
+  state.walletBalance+=net;state.totalIn+=amt;
+
+  awardPoints(15,'deposit');saveState();updateDashboard();renderTxList();updateSidebar();
+
+  document.getElementById('dep-ref').textContent=ref;
+
+  document.getElementById('dep-receipt').innerHTML=makeReceipt([
+
+    ['Provider',PROVIDERS[depProvider].name],['Phone',phone],['Amount',fmt(amt)],['Fees',fee?fmt(fee+tax):'Free'],['You Received',fmt(net)],['Time',t.time],['Reference',ref]
+
+  ]);
+
+  document.getElementById('dep-sms').innerHTML=`📱 <strong>SMS Notification</strong><br>${PROVIDERS[depProvider].name}: You have received <strong>${fmt(net)}</strong>. Your new FinGuard balance is <strong>${fmt(state.walletBalance)}</strong>. Ref: ${ref}`;
+
+  goDepStep(4);
+
+  confetti({particleCount:80,spread:60,origin:{y:0.6}});
+
+  toast('Deposit of '+fmt(net)+' successful! 🎉','✅');
+
+  document.getElementById('dep-balance-show').textContent=fmt(state.walletBalance);
+
+}
+
+function depReset(){
+
+  depProvider=null;
+
+  document.querySelectorAll('[id^="dep-"].provider-card').forEach(e=>e.classList.remove('selected'));
+
+  document.getElementById('dep-next1').disabled=true;
+
+  document.getElementById('dep-phone').value='';document.getElementById('dep-amount').value='';
+
+  document.getElementById('dep-fee-box').style.display='none';
+
+  goDepStep(1);
+
+}
+
+function makeReceipt(rows){return rows.map(r=>`<div class="receipt-row"><span class="receipt-label">${r[0]}</span><span class="receipt-value">${r[1]}</span></div>`).join('');}
+
+// ══════════════════════════════════════════════════════════
+
+// SEND MONEY FLOW
+
+// ══════════════════════════════════════════════════════════
+
+let sndData={};
+
+const FAKE_CONTACTS=[
+
+  {phone:'0701234568',name:'Brian Wasswa',method:'mtn'},{phone:'0752345678',name:'Grace Namukasa',method:'airtel'},
+
+  {phone:'0781234567',name:'Joseph Ochen',method:'mtn'},{phone:'0700112233',name:'Fatuma Nabirye',method:'airtel'},
+
+  {phone:'0200000001',name:'Equity Corporate',method:'equity'}
+
+];
+
+function updateSendMethod(){
+
+  const m=document.getElementById('snd-method').value;
+
+  const label=document.getElementById('snd-phone-label');
+
+  if(m==='mtn'||m==='airtel')label.textContent='Recipient Phone Number';
+
+  else label.textContent='Account Number / Phone';
+
+}
+
+function lookupRecipient(){
+
+  const phone=document.getElementById('snd-phone').value.trim();
+
+  const found=FAKE_CONTACTS.find(c=>c.phone===phone||phone.length>=10);
+
+  const box=document.getElementById('snd-recipient-found');
+
+  if(phone.length>=10){
+
+    const c=found||{name:'Verified Account',phone};
+
+    document.getElementById('snd-rec-name').textContent=c.name;
+
+    document.getElementById('snd-rec-info').textContent=PROVIDERS[document.getElementById('snd-method').value]?.name+' · '+phone;
+
+    box.style.display='block';
+
+  } else {box.style.display='none';}
+
+}
+
+function setSndAmt(n){document.getElementById('snd-amount').value=n;calcSendFee();}
+
+function calcSendFee(){
+
+  const amt=parseFloat(document.getElementById('snd-amount').value)||0;
+
+  const m=document.getElementById('snd-method').value;
+
+  if(amt<500){document.getElementById('snd-fee-box').style.display='none';return;}
+
+  const fee=getFee('send',amt,m);const tax=Math.round(fee*0.15);const total=fee+tax;
+
+  document.getElementById('snd-fee-box').style.display='block';
+
+  document.getElementById('snd-f-amt').textContent=fmt(amt);
+
+  document.getElementById('snd-f-fee').textContent=fmt(fee);
+
+  document.getElementById('snd-f-tax').textContent=fmt(tax);
+
+  document.getElementById('snd-f-total').textContent=fmt(amt+total);
+
+  document.getElementById('snd-f-recv').textContent=fmt(amt);
+
+}
+
+function sndNext1(){
+
+  const phone=document.getElementById('snd-phone').value.trim();
+
+  if(phone.length<10){toast('Enter valid phone/account number','⚠️');return;}
+
+  const m=document.getElementById('snd-method').value;
+
+  const c=FAKE_CONTACTS.find(x=>x.phone===phone);
+
+  sndData.phone=phone;sndData.method=m;sndData.recipient=c?c.name:'Verified Account';
+
+  sndData.note=document.getElementById('snd-note').value;
+
+  document.getElementById('snd-rec-display').innerHTML=`<div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">${PROVIDERS[m].emoji}</span><div><div style="font-weight:700">${sndData.recipient}</div><div style="color:var(--text3);font-size:11px">${PROVIDERS[m].name} · ${phone}</div></div></div>`;
+
+  goSndStep(2);
+
+}
+
+function sndBack1(){goSndStep(1);}
+
+function sndNext2(){
+
+  const amt=parseFloat(document.getElementById('snd-amount').value)||0;
+
+  if(amt<500){toast('Minimum send is UGX 500','⚠️');return;}
+
+  if(amt>state.walletBalance){toast('Insufficient balance. Current: '+fmt(state.walletBalance),'❌');return;}
+
+  const fee=getFee('send',amt,sndData.method);const tax=Math.round(fee*0.15);const total=amt+fee+tax;
+
+  sndData.amount=amt;sndData.fee=fee+tax;sndData.total=total;
+
+  document.getElementById('snd-sum-to').textContent=sndData.recipient+' ('+sndData.phone+')';
+
+  document.getElementById('snd-sum-amt').textContent=fmt(amt);
+
+  document.getElementById('snd-sum-fee').textContent=fmt(fee+tax);
+
+  sndPinH=makeInlinePinHandler('snd','spp',()=>processSend(),'snd-pin-err');
+
+  updateInlineDots('spp','');
+
+  goSndStep(3);
+
+}
+
+function sndBack2(){goSndStep(2);}
+
+function processSend(){
+
+  const ref=genRef();
+
+  const t={ref,type:'send',provider:sndData.method,amount:sndData.amount,fee:sndData.fee,net:sndData.total,
+
+    recipient:sndData.recipient,phone:sndData.phone,note:sndData.note||'Money transfer',time:genTime(),status:'success'};
+
+  state.transactions.unshift(t);
+
+  state.walletBalance-=sndData.total;state.totalOut+=sndData.total;
+
+  awardPoints(10,'send');saveState();updateDashboard();renderTxList();updateSidebar();
+
+  document.getElementById('snd-ref').textContent=ref;
+
+  document.getElementById('snd-receipt').innerHTML=makeReceipt([
+
+    ['To',sndData.recipient],['Phone',sndData.phone],['Provider',PROVIDERS[sndData.method].name],
+
+    ['Amount Sent',fmt(sndData.amount)],['Fees',fmt(sndData.fee)],['Total Deducted',fmt(sndData.total)],['Time',t.time],['Ref',ref]
+
+  ]);
+
+  document.getElementById('snd-sms').innerHTML=`📱 <strong>SMS</strong><br>${PROVIDERS[sndData.method].name}: You have sent <strong>${fmt(sndData.amount)}</strong> to ${sndData.recipient}. Your new balance: <strong>${fmt(state.walletBalance)}</strong>. Ref: ${ref}`;
+
+  goSndStep(4);
+
+  toast(fmt(sndData.amount)+' sent to '+sndData.recipient,'📤');
+
+}
+
+function sndReset(){sndData={};document.getElementById('snd-phone').value='';document.getElementById('snd-amount').value='';document.getElementById('snd-recipient-found').style.display='none';document.getElementById('snd-fee-box').style.display='none';document.getElementById('snd-note').value='';goSndStep(1);}
+
+function goSndStep(n){for(let i=1;i<=4;i++){document.getElementById('snd-step'+i).style.display=n===i?(n===4?'':'block'):'none';if(n===4)document.getElementById('snd-step4').className='success-screen show';const s=document.getElementById('snd-s'+i);if(s)s.className='step-item'+(n>i?' done':n===i?' active':'');}}
+
+// ══════════════════════════════════════════════════════════
+
+// WITHDRAW FLOW
+
+// ══════════════════════════════════════════════════════════
+
+let wdrProvider=null,wdrData={};
+
+function wdrNext1(){
+
+  if(!wdrProvider){toast('Please select a method','⚠️');return;}
+
+  const p=PROVIDERS[wdrProvider];
+
+  document.getElementById('wdr-provider-display').innerHTML=`<span style="font-size:20px">${p.emoji}</span> <strong>${p.name}</strong>`;
+
+  document.getElementById('wdr-avail').textContent=fmt(state.walletBalance);
+
+  goWdrStep(2);
+
+}
+
+function wdrBack1(){wdrProvider=null;document.querySelectorAll('[id^="wdr-"].provider-card').forEach(e=>e.classList.remove('selected'));document.getElementById('wdr-next1').disabled=true;goWdrStep(1);}
+
+function calcWdrFee(){
+
+  const amt=parseFloat(document.getElementById('wdr-amount').value)||0;
+
+  if(amt<1000){document.getElementById('wdr-fee-box').style.display='none';return;}
+
+  const fee=getFee('withdraw',amt,wdrProvider||'mtn');const tax=Math.round(fee*0.15);const total=fee+tax;
+
+  document.getElementById('wdr-fee-box').style.display='block';
+
+  document.getElementById('wdr-f-amt').textContent=fmt(amt);
+
+  document.getElementById('wdr-f-fee').textContent=fmt(fee);
+
+  document.getElementById('wdr-f-tax').textContent=fmt(tax);
+
+  document.getElementById('wdr-f-total').textContent=fmt(amt+total);
+
+  document.getElementById('wdr-f-recv').textContent=fmt(amt-total);
+
+}
+
+function wdrNext2(){
+
+  const phone=document.getElementById('wdr-phone').value.trim();
+
+  const amt=parseFloat(document.getElementById('wdr-amount').value)||0;
+
+  if(!phone){toast('Enter your phone/account number','⚠️');return;}
+
+  if(!amt||amt<1000){toast('Minimum withdrawal is UGX 1,000','⚠️');return;}
+
+  const fee=getFee('withdraw',amt,wdrProvider);const tax=Math.round(fee*0.15);const total=fee+tax;
+
+  if(amt+total>state.walletBalance){toast('Insufficient balance. Available: '+fmt(state.walletBalance),'❌');return;}
+
+  wdrData={amt,phone,fee,tax,total,net:amt-total};
+
+  document.getElementById('wdr-confirm-amount').textContent=fmt(amt);
+
+  document.getElementById('wdr-confirm-via').textContent='to '+PROVIDERS[wdrProvider].name+' ('+phone+')';
+
+  wdrPinH=makeInlinePinHandler('wdr','wpp',()=>processWithdraw(),'wdr-pin-err');
+
+  updateInlineDots('wpp','');
+
+  goWdrStep(3);
+
+}
+
+function wdrBack2(){goWdrStep(2);}
+
+function processWithdraw(){
+
+  const ref=genRef();
+
+  const t={ref,type:'withdraw',provider:wdrProvider,amount:wdrData.amt,fee:wdrData.fee+wdrData.tax,
+
+    net:wdrData.amt+wdrData.total,phone:wdrData.phone,note:'Withdrawal to '+PROVIDERS[wdrProvider].name,time:genTime(),status:'success'};
+
+  state.transactions.unshift(t);
+
+  state.walletBalance-=(wdrData.amt+wdrData.total);state.totalOut+=(wdrData.amt+wdrData.total);
+
+  saveState();updateDashboard();renderTxList();updateSidebar();
+
+  document.getElementById('wdr-ref').textContent=ref;
+
+  document.getElementById('wdr-receipt').innerHTML=makeReceipt([
+
+    ['Method',PROVIDERS[wdrProvider].name],['Account',wdrData.phone],['Withdrawn',fmt(wdrData.amt)],
+
+    ['Fees',fmt(wdrData.fee+wdrData.tax)],['You Receive',fmt(wdrData.net)],['Time',t.time],['Ref',ref]
+
+  ]);
+
+  document.getElementById('wdr-sms').innerHTML=`📱 <strong>SMS</strong><br>${PROVIDERS[wdrProvider].name}: Withdrawal of <strong>${fmt(wdrData.amt)}</strong> processed. Cash available. Ref: ${ref}. Balance: ${fmt(state.walletBalance)}`;
+
+  goWdrStep(4);
+
+  toast('Withdrawn '+fmt(wdrData.amt)+'! Cash ready 💵','✅');
+
+}
+
+function wdrReset(){wdrProvider=null;wdrData={};document.querySelectorAll('[id^="wdr-"].provider-card').forEach(e=>e.classList.remove('selected'));document.getElementById('wdr-next1').disabled=true;document.getElementById('wdr-phone').value='';document.getElementById('wdr-amount').value='';document.getElementById('wdr-fee-box').style.display='none';goWdrStep(1);}
+
+function goWdrStep(n){for(let i=1;i<=4;i++){document.getElementById('wdr-step'+i).style.display=n===i?(n===4?'':'block'):'none';if(n===4)document.getElementById('wdr-step4').className='success-screen show';const s=document.getElementById('wdr-s'+i);if(s)s.className='step-item'+(n>i?' done':n===i?' active':'');}}
+
+// ══════════════════════════════════════════════════════════
+
+// DASHBOARD & UI UPDATES
+
+// ══════════════════════════════════════════════════════════
+
+function updateDashboard(){
+
+  document.getElementById('d-balance').textContent=fmt(state.walletBalance);
+
+  document.getElementById('d-received').textContent=fmt(state.totalIn);
+
+  document.getElementById('d-sent').textContent=fmt(state.totalOut);
+
+  document.getElementById('dep-balance-show').textContent=fmt(state.walletBalance);
+
+  document.getElementById('snd-balance-show').textContent=fmt(state.walletBalance);
+
+  document.getElementById('wdr-balance-show').textContent=fmt(state.walletBalance);
+
+  const totalGoalTarget=state.goals.reduce((a,g)=>a+g.target,0);
+
+  const totalGoalSaved=state.goals.reduce((a,g)=>a+g.saved,0);
+
+  const pct=totalGoalTarget>0?Math.round(totalGoalSaved/totalGoalTarget*100):0;
+
+  document.getElementById('d-savings-pct').textContent=pct+'%';
+
+  document.getElementById('d-tx-count').textContent=state.transactions.length+' total';
+
+  // Category chart
+
+  const cats={};
+
+  state.expenses.forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+e.amt;});
+
+  const catEl=document.getElementById('d-cat-chart');
+
+  if(Object.keys(cats).length){
+
+    const total=Object.values(cats).reduce((a,b)=>a+b,0);
+
+    const colors=['var(--gold)','var(--teal)','var(--blue)','var(--green)','var(--red)','var(--purple)'];
+
+    catEl.innerHTML=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v],i)=>`
+
+      <div class="bc-row"><div class="bc-top"><span class="bc-label">${k}</span><span class="bc-val">${fmt(v)}</span></div>
+
+      <div class="bc-track"><div class="bc-fill" style="width:${(v/total*100).toFixed(1)}%;background:${colors[i%colors.length]}"></div></div></div>`).join('');
+
+  }
+
+}
+
+function updateSidebar(){
+
+  if(!state.userName)return;
+
+  document.getElementById('sb-name').textContent=state.userName;
+
+  document.getElementById('sb-acct').textContent=state.accountNumber||'FG-0000000';
+
+  document.getElementById('sb-balance').textContent=fmt(state.walletBalance);
+
+  document.getElementById('sb-avatar').textContent=state.userName[0]||'A';
+
+  document.getElementById('w-balance').textContent=fmt(state.walletBalance);
+
+  document.getElementById('w-name').textContent=state.userName;
+
+  document.getElementById('w-acct-num').textContent=state.accountNumber||'FG-0000000';
+
+  document.getElementById('w-total-in').textContent=fmt(state.totalIn);
+
+  document.getElementById('w-total-out').textContent=fmt(state.totalOut);
+
+  document.getElementById('w-tx-count').textContent=state.transactions.length;
+
+  const pts=state.points;const lvl=getLevel(pts);
+
+  const next=LEVELS.find(l=>l.min>pts);
+
+  const pct=next?((pts-lvl.min)/(lvl.max===Infinity?2000:lvl.max-lvl.min)*100):100;
+
+  document.getElementById('sb-gl-bar').style.width=Math.min(100,pct)+'%';
+
+  document.getElementById('dash-greeting').textContent='Good day, '+state.userName.split(' ')[0]+' 👋';
+
+}
+
+function renderTxList(){
+
+  const list=state.transactions.slice(0,10);
+
+  const html=list.length?list.map(t=>txHTML(t)).join(''):`<div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">No transactions yet. Deposit to get started!</div>`;
+
+  document.getElementById('d-tx-list').innerHTML=html;
+
+  document.getElementById('w-tx-list').innerHTML=state.transactions.length?state.transactions.map(t=>txHTML(t)).join(''):html;
+
+  document.getElementById('w-all-count').textContent=state.transactions.length;
+
+}
+
+function txHTML(t){
+
+  const p=PROVIDERS[t.provider]||{emoji:'💳',name:t.provider};
+
+  const isIn=t.type==='deposit';
+
+  const bg=isIn?'background:var(--green-dim)':t.type==='send'?'background:var(--blue-dim)':'background:var(--red-dim)';
+
+  return `<div class="tx-item">
+
+    <div class="tx-avatar" style="${bg}">${p.emoji}</div>
+
+    <div class="tx-info">
+
+      <div class="tx-name">${t.type==='deposit'?'Deposit from '+p.name:t.type==='send'?'Sent to '+(t.recipient||t.phone):p.name+' Withdrawal'}</div>
+
+      <div class="tx-date">${t.time}</div>
+
+      <span class="tx-status ok">✓ ${t.status}</span>
+
+    </div>
+
+    <div>
+
+      <div class="tx-amount ${isIn?'in':'out'}">${isIn?'+':'-'}${fmt(t.amount)}</div>
+
+      <div class="tx-ref">${t.ref}</div>
+
+    </div>
+
+  </div>`;
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// EXPENSES
+
+// ══════════════════════════════════════════════════════════
+
+let expChart=null;
+
+function addExpense(){
+
+  const desc=document.getElementById('exp-desc').value.trim();
+
+  const amt=parseFloat(document.getElementById('exp-amt').value)||0;
+
+  const cat=document.getElementById('exp-cat').value;
+
+  if(!desc||!amt){toast('Fill in description and amount','⚠️');return;}
+
+  state.expenses.unshift({desc,amt,cat,time:genTime()});
+
+  document.getElementById('exp-desc').value='';document.getElementById('exp-amt').value='';
+
+  awardPoints(5,'expense');saveState();renderExpenses();updateDashboard();
+
+  toast('Expense recorded! 💸','✅');
+
+}
+
+function renderExpenses(){
+
+  const list=document.getElementById('exp-list');
+
+  const total=state.expenses.reduce((a,e)=>a+e.amt,0);
+
+  document.getElementById('exp-total-pill').textContent=fmt(total);
+
+  list.innerHTML=state.expenses.length?state.expenses.map(e=>`
+
+    <div class="tx-item">
+
+      <div class="tx-avatar" style="background:var(--red-dim);font-size:13px">${e.cat.split(' ')[0]}</div>
+
+      <div class="tx-info"><div class="tx-name">${e.desc}</div><div class="tx-date">${e.time}</div></div>
+
+      <div class="tx-amount out">-${fmt(e.amt)}</div>
+
+    </div>`).join(''):
+
+    '<div style="text-align:center;padding:20px;color:var(--text3);font-size:12px">No expenses yet.</div>';
+
+  // Pie chart
+
+  const cats={};state.expenses.forEach(e=>{cats[e.cat]=(cats[e.cat]||0)+e.amt;});
+
+  if(expChart)expChart.destroy();
+
+  const ctx=document.getElementById('expChart');
+
+  if(!ctx)return;
+
+  if(Object.keys(cats).length){
+
+    expChart=new Chart(ctx,{type:'doughnut',data:{labels:Object.keys(cats),datasets:[{data:Object.values(cats),backgroundColor:['#E8A020','#00BFA5','#2196F3','#1DB954','#E8365D','#9B59B6'],borderWidth:0}]},options:{plugins:{legend:{display:true,labels:{color:'var(--text2)',font:{size:10}}}},cutout:'65%'}});
+
+  }
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// SAVINGS GOALS
+
+// ══════════════════════════════════════════════════════════
+
+function addGoal(){
+
+  const name=document.getElementById('goal-name').value.trim();
+
+  const target=parseFloat(document.getElementById('goal-target').value)||0;
+
+  const date=document.getElementById('goal-date').value;
+
+  if(!name||!target){toast('Enter goal name and target amount','⚠️');return;}
+
+  const emojis=['🏠','🎓','📱','🚗','✈️','💊','👗','🏦','🎁'];
+
+  state.goals.push({id:Date.now(),name,target,saved:0,date,emoji:emojis[Math.floor(Math.random()*emojis.length)]});
+
+  document.getElementById('goal-name').value='';document.getElementById('goal-target').value='';
+
+  awardPoints(15,'goal');saveState();renderGoals();updateDashboard();toast('Goal created! 🎯','✅');
+
+}
+
+function depositGoal(id){
+
+  const goal=state.goals.find(g=>g.id===id);if(!goal)return;
+
+  const amt=parseFloat(prompt('Deposit to "'+goal.name+'" (UGX):'))||0;
+
+  if(!amt||amt<=0)return;
+
+  if(amt>state.walletBalance){toast('Insufficient wallet balance','❌');return;}
+
+  goal.saved+=amt;state.walletBalance-=amt;
+
+  state.transactions.unshift({ref:genRef(),type:'save',provider:'finguard',amount:amt,fee:0,net:amt,note:'Savings: '+goal.name,time:genTime(),status:'success'});
+
+  saveState();renderGoals();updateDashboard();updateSidebar();renderTxList();
+
+  toast(fmt(amt)+' saved towards '+goal.name+' 🏦','✅');
+
+  if(goal.saved>=goal.target){confetti({particleCount:100,spread:70});toast('Goal reached! 🎉 Congratulations!','🏆');}
+
+}
+
+function renderGoals(){
+
+  const el=document.getElementById('goals-list');
+
+  el.innerHTML=state.goals.length?state.goals.map(g=>{
+
+    const pct=Math.min(100,(g.saved/g.target*100));
+
+    return`<div class="goal-card">
+
+      <div class="gc-header"><div style="flex:1"><div class="gc-title">${g.name}</div><div style="font-size:10px;color:var(--text3);margin-top:2px">${g.date?'Deadline: '+g.date:'No deadline'}</div></div><div class="gc-emoji">${g.emoji}</div></div>
+
+      <div class="gc-amounts"><span style="color:var(--green)">Saved: ${fmt(g.saved)}</span><span style="color:var(--text3)">Target: ${fmt(g.target)}</span></div>
+
+      <div class="gc-progress"><div class="gc-fill" style="width:${pct}%"></div></div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+
+        <span style="font-size:10px;color:var(--text3)">${pct.toFixed(0)}% complete</span>
+
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:10px" onclick="depositGoal(${g.id})">+ Add</button>
+
+      </div>
+
+    </div>`;}).join(''):
+
+    '<div style="color:var(--text3);font-size:12px;text-align:center;grid-column:1/-1;padding:20px">No goals yet. Create your first savings goal above!</div>';
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// BUDGET
+
+// ══════════════════════════════════════════════════════════
+
+let projChart=null;
+
+function updateBudget(){
+
+  const inc=parseFloat(document.getElementById('income').value)||0;
+
+  if(!inc){document.getElementById('budget-breakdown').style.display='none';return;}
+
+  document.getElementById('budget-breakdown').style.display='block';
+
+  const splits=[{label:'🍔 Food & Basics',pct:35,color:'var(--gold)'},{label:'🏠 Rent & Housing',pct:25,color:'var(--blue)'},{label:'📱 Transport & Airtime',pct:10,color:'var(--teal)'},{label:'🏦 Savings & SACCO',pct:20,color:'var(--green)'},{label:'🎯 Education & Other',pct:10,color:'var(--purple)'}];
+
+  document.getElementById('budget-bars').innerHTML=splits.map(s=>`
+
+    <div class="bc-row"><div class="bc-top"><span class="bc-label">${s.label} (${s.pct}%)</span><span class="bc-val">${fmt(inc*s.pct/100)}</span></div>
+
+    <div class="bc-track"><div class="bc-fill" style="width:${s.pct}%;background:${s.color}"></div></div></div>`).join('');
+
+  awardPoints(5,'budget');saveState();
+
+  if(projChart)projChart.destroy();
+
+  const ctx=document.getElementById('projChart');if(!ctx)return;
+
+  const months=['Now','1M','2M','3M','4M','5M','6M'];
+
+  const saved=inc*0.2;
+
+  projChart=new Chart(ctx,{type:'line',data:{labels:months,datasets:[{label:'Savings Projection',data:months.map((_,i)=>saved*i*1.01),borderColor:'var(--gold)',backgroundColor:'rgba(232,160,32,0.1)',fill:true,tension:0.4,pointBackgroundColor:'var(--gold)'}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'var(--text3)',font:{size:10}}},y:{ticks:{color:'var(--text3)',font:{size:10},callback:v=>'UGX '+(v/1000).toFixed(0)+'K'}}}}});
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// SACCO CALCULATOR
+
+// ══════════════════════════════════════════════════════════
+
+let saccoChart=null;
+
+function joinSacco(name){toast('Enquiry sent for '+name+' — they will contact you','🏛️');awardPoints(10,'sacco');saveState();}
+
+function calcSacco(){
+
+  const monthly=parseFloat(document.getElementById('sacco-monthly').value)||0;
+
+  const months=parseInt(document.getElementById('sacco-months').value)||0;
+
+  const rate=parseFloat(document.getElementById('sacco-rate').value)||0;
+
+  if(!monthly||!months||!rate){document.getElementById('sacco-result').style.display='none';return;}
+
+  const r=rate/100/12;
+
+  const fv=monthly*((Math.pow(1+r,months)-1)/r)*(1+r);
+
+  const principal=monthly*months;const interest=fv-principal;
+
+  document.getElementById('sacco-result').style.display='block';
+
+  document.getElementById('sr-saved').textContent=fmt(principal);
+
+  document.getElementById('sr-interest').textContent=fmt(interest);
+
+  document.getElementById('sr-total').textContent=fmt(fv);
+
+  if(saccoChart)saccoChart.destroy();
+
+  const ctx=document.getElementById('saccoChart');if(!ctx)return;
+
+  const labels=Array.from({length:months},(_, i)=>i+1+'M');
+
+  const data=labels.map((_,i)=>monthly*((Math.pow(1+r,i+1)-1)/r)*(1+r));
+
+  saccoChart=new Chart(ctx,{type:'bar',data:{labels,datasets:[{label:'Savings+Interest',data,backgroundColor:'rgba(29,185,84,0.6)',borderColor:'var(--green)',borderWidth:1}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'var(--text3)',font:{size:9},maxTicksLimit:6}},y:{ticks:{color:'var(--text3)',font:{size:9},callback:v=>(v/1000).toFixed(0)+'K'}}}}});
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// SCAM SHIELD
+
+// ══════════════════════════════════════════════════════════
+
+const SCAM_PATTERNS=[
+
+  {r:/PIN\s*(expired|reset|verify|update)/i,level:'DANGER',msg:'🚨 SCAM DETECTED: No legitimate service will ever ask you to verify or reset your PIN via SMS or call. This is a classic PIN theft attempt.'},
+
+  {r:/won\s*(a\s*)?prize|winner|winning|lottery|jackpot/i,level:'DANGER',msg:'🚨 SCAM DETECTED: Prize/lottery scams are extremely common in Uganda. You cannot win something you never entered. Block and delete.'},
+
+  {r:/wrong\s*number|sent\s*by\s*mistake|please\s*return/i,level:'DANGER',msg:'🚨 SCAM DETECTED: This is the "wrong number reversal" MoMo scam. They send money, ask you to return it, then reverse the original transaction leaving you with nothing.'},
+
+  {r:/OTP|one.?time.?password|verification\s*code/i,level:'DANGER',msg:'🚨 SCAM DETECTED: NEVER share your OTP with anyone, ever. MTN, Airtel, Banks will NEVER ask for your OTP via call or SMS.'},
+
+  {r:/investment|profit|returns|300%|400%|double your money/i,level:'WARN',msg:'⚠️ WARNING: This could be a Ponzi/pyramid scheme. Guaranteed high returns are always a scam. Verify with BoU before investing.'},
+
+  {r:/job\s*offer|hiring|recruitment|apply\s*fee|registration\s*fee/i,level:'WARN',msg:'⚠️ WARNING: Legitimate employers NEVER ask for money to hire you. This is likely a recruitment fraud.'},
+
+  {r:/account\s*(blocked|suspended|frozen|disabled)/i,level:'WARN',msg:'⚠️ WARNING: Banks/MoMo never block accounts via SMS asking you to call unofficial numbers. Contact official customer care only.'},
+
+  {r:/click\s*link|tap\s*here|bit\.ly|tinyurl/i,level:'WARN',msg:'⚠️ WARNING: Suspicious link detected. Never click links in unsolicited messages. Phishing sites steal your credentials.'},
+
+];
+
+function checkScam(){
+
+  const input=document.getElementById('scam-input').value.trim();
+
+  if(!input){toast('Enter a message to analyze','⚠️');return;}
+
+  const result=document.getElementById('scam-result');
+
+  let found=null;
+
+  for(const p of SCAM_PATTERNS){if(p.r.test(input)){found=p;break;}}
+
+  result.style.display='block';
+
+  if(found){
+
+    const cls=found.level==='DANGER'?'danger':'warn';
+
+    result.innerHTML=`<div class="scam-level ${cls}">${found.level==='DANGER'?'🚨':'⚠️'} ${found.level}: ${found.msg}</div>
+
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">💡 Tip: Report to BoU Fraud Unit: 0800-100-016 (toll-free) or reportfraud@bou.or.ug</div>`;
+
+    state.scamsBlocked++;document.getElementById('scam-count').textContent=state.scamsBlocked;
+
+    document.getElementById('bou-section').style.display='block';
+
+    awardPoints(20,'scam');saveState();toast(found.level==='DANGER'?'SCAM BLOCKED! Stay safe! 🛡️':'Suspicious content flagged! ⚠️','🛡️');
+
+  } else {
+
+    result.innerHTML=`<div class="scam-level safe">✅ LIKELY SAFE: No obvious scam patterns detected. However, always stay alert — scammers evolve their tactics.</div>
+
+    <div style="font-size:11px;color:var(--text3);margin-top:8px">🔍 Continue to be cautious. When in doubt, hang up and call back on official numbers only.</div>`;
+
+    document.getElementById('bou-section').style.display='none';
+
+  }
+
+}
+
+function submitBou(){toast('Report submitted to BoU Fraud Unit 🏛️ Thank you for protecting Uganda!','🏛️');awardPoints(25,'bou');saveState();document.getElementById('bou-section').style.display='none';}
+
+// ══════════════════════════════════════════════════════════
+
+// GUARDIAN AI (Claude-powered)
+
+// ══════════════════════════════════════════════════════════
+
+async function sendChat(){
+
+  const input=document.getElementById('chat-input');
+
+  const q=input.value.trim();if(!q)return;
+
+  input.value='';
+
+  const log=document.getElementById('chat-log');
+
+  log.innerHTML+=`<div style="background:var(--gold-dim);border:1px solid rgba(232,160,32,0.2);border-radius:12px 12px 0 12px;padding:12px;max-width:85%;align-self:flex-end;font-size:12px">${q}</div>`;
+
+  log.innerHTML+=`<div id="chat-typing" style="background:var(--surface2);border-radius:12px 12px 12px 0;padding:12px;max-width:85%;align-self:flex-start;font-size:12px;color:var(--text3)">Guardian AI is thinking... 💭</div>`;
+
+  log.scrollTop=log.scrollHeight;
+
+  try{
+
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:'You are FinGuard AI, a friendly financial assistant specialized in Uganda\'s financial system. You know about MTN MoMo, Airtel Money, Equity Bank Uganda, Centenary Bank, KCB Uganda, Bank of Africa Uganda, DFCU, Stanbic, SACCOs, BoU regulations, Uganda shilling (UGX), and Uganda-specific financial scams. Give practical, localized advice. Keep responses concise (under 200 words). Use emojis occasionally. Always encourage safe financial habits.',messages:[{role:'user',content:q}]})});
+
+    const data=await resp.json();
+
+    const reply=data.content?.[0]?.text||'Sorry, I could not get a response right now.';
+
+    document.getElementById('chat-typing').remove();
+
+    log.innerHTML+=`<div style="background:var(--surface2);border-radius:12px 12px 12px 0;padding:12px;max-width:90%;align-self:flex-start;font-size:12px;line-height:1.6">${reply.replace(/\n/g,'<br>')}</div>`;
+
+  }catch(e){
+
+    document.getElementById('chat-typing').textContent='⚠️ Could not connect. Check your internet.';
+
+  }
+
+  log.scrollTop=log.scrollHeight;
+
+  awardPoints(5,'chat');saveState();
+
+}
+
+function quickAsk(q){document.getElementById('chat-input').value=q;sendChat();}
+
+// ══════════════════════════════════════════════════════════
+
+// LESSONS
+
+// ══════════════════════════════════════════════════════════
+
+const LESSONS=[
+
+  {title:'MoMo Safety 101',emoji:'💰',pts:30,content:`<h3>How to Stay Safe on MTN & Airtel MoMo 📱</h3>
+
+  <p style="margin-top:12px;line-height:1.8;font-size:13px;color:var(--text2)">
+
+  Mobile Money is Uganda's most popular financial tool — and scammers know it. Here's how to protect yourself:</p>
+
+  <ul style="margin:12px 0;padding-left:18px;font-size:12px;line-height:2;color:var(--text2)">
+
+  <li><strong style="color:var(--gold)">NEVER share your PIN</strong> — MTN and Airtel will NEVER ask for it</li>
+
+  <li><strong style="color:var(--gold)">Verify before paying</strong> — always confirm recipient name on your screen</li>
+
+  <li><strong style="color:var(--gold)">Ignore OTP requests</strong> — your OTP is yours alone</li>
+
+  <li><strong style="color:var(--gold)">"Wrong number" scam</strong> — never return money until MoMo confirms reversal</li>
+
+  <li><strong style="color:var(--gold)">Check balance after every transaction</strong> — reconcile immediately</li>
+
+  </ul>
+
+  <p style="font-size:12px;color:var(--text3)">🏛️ Report fraud: 0800-100-016 (toll-free) or *165# on MTN</p>`},
+
+  {title:'Budget Like a Pro',emoji:'🎯',pts:25,content:`<h3>The Uganda 50/30/20 Budget Rule 🎯</h3><p style="margin-top:12px;font-size:13px;color:var(--text2);line-height:1.8">Adapted for Uganda's economy:</p>
+
+  <div style="margin:12px 0;display:flex;flex-direction:column;gap:8px">
+
+  <div style="background:var(--gold-dim);border-radius:8px;padding:10px;font-size:12px"><strong style="color:var(--gold)">50% Needs</strong> — Food, rent, transport, utilities, airtime</div>
+
+  <div style="background:var(--blue-dim);border-radius:8px;padding:10px;font-size:12px"><strong style="color:var(--blue)">30% Wants</strong> — Entertainment, eating out, fashion</div>
+
+  <div style="background:var(--green-dim);border-radius:8px;padding:10px;font-size:12px"><strong style="color:var(--green)">20% Save & Invest</strong> — SACCO, savings goals, emergency fund</div>
+
+  </div><p style="font-size:12px;color:var(--text3)">💡 In Uganda, aim to save before spending — transfer savings on payday!</p>`},
+
+  {title:'SACCOs & Investing',emoji:'🏛️',pts:35,content:`<h3>Growing Wealth Through Uganda SACCOs 🏛️</h3><p style="font-size:13px;color:var(--text2);line-height:1.8;margin-top:12px">SACCOs (Savings and Credit Cooperatives) offer:</p><ul style="padding-left:18px;font-size:12px;line-height:2;color:var(--text2)"><li>13-18% interest on savings (vs 3-5% at banks)</li><li>Loans at 1-2% monthly interest</li><li>Community accountability and discipline</li><li>Access for people without formal employment</li></ul><p style="font-size:12px;color:var(--text3);margin-top:10px">🌟 Top SACCOs: UGAFODE, Teachers SACCO, Centenary Rural Development</p>`},
+
+  {title:'Scam Detection',emoji:'🛡️',pts:20,content:`<h3>Uganda's Top 6 Financial Scams 🛡️</h3><div style="font-size:12px;line-height:2.2;color:var(--text2);margin-top:12px"><div>🔴 <strong>PIN Theft</strong> — fake agent calls asking for your PIN</div><div>🔴 <strong>Wrong Number MoMo</strong> — fake "accidental" transfers</div><div>🔴 <strong>Prize Scam</strong> — "You won! Pay to claim"</div><div>🔴 <strong>Job Advance Fee</strong> — pay to get hired fraud</div><div>🔴 <strong>Investment Pyramid</strong> — guaranteed 300%+ returns</div><div>🔴 <strong>Phishing Links</strong> — fake MoMo/bank websites</div></div><p style="font-size:11px;color:var(--red);margin-top:10px">⚡ Golden rule: If it sounds too good, it's definitely a scam!</p>`},
+
+  {title:'Banking in Uganda',emoji:'🏦',pts:25,content:`<h3>Uganda's Banking Landscape 🏦</h3><div style="font-size:12px;line-height:2;color:var(--text2);margin-top:12px"><div>🏦 <strong>Equity Bank</strong> — best for small businesses & youth accounts</div><div>🏦 <strong>Centenary Bank</strong> — rural focus, strong SACCO integration</div><div>🏦 <strong>KCB Uganda</strong> — East Africa cross-border transactions</div><div>🏦 <strong>DFCU</strong> — mortgages and business loans</div><div>🏦 <strong>Stanbic</strong> — forex and corporate banking</div></div><p style="font-size:11px;color:var(--text3);margin-top:8px">📋 Requirements: National ID (NIN), passport photo, minimum deposit</p>`},
+
+  {title:'Growing Your Wealth',emoji:'📈',pts:40,content:`<h3>Building Long-Term Wealth in Uganda 📈</h3><div style="font-size:12px;line-height:2;color:var(--text2);margin-top:12px"><div>🏘️ <strong>Land Investment</strong> — Uganda land appreciates 10-15% yearly</div><div>🌾 <strong>Agriculture</strong> — contract farming with NARO-linked buyers</div><div>📊 <strong>USE</strong> — Uganda Securities Exchange for shares</div><div>🏛️ <strong>SACCO Shares</strong> — earn dividends + interest</div><div>💵 <strong>Emergency Fund</strong> — 3-6 months expenses before investing</div></div><p style="font-size:11px;color:var(--gold);margin-top:8px">💡 Compound interest: UGX 100K at 14% for 10 years = UGX 370K!</p>`}
+
+];
+
+function openLesson(i){
+
+  const l=LESSONS[i];
+
+  document.getElementById('modal-content').innerHTML=`
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px">
+
+      <span style="font-size:40px">${l.emoji}</span>
+
+      <button onclick="closeLesson()" style="background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:6px 12px;color:var(--text2);cursor:pointer">✕ Close</button>
+
+    </div>
+
+    ${l.content}
+
+    <button class="btn btn-gold btn-full" style="margin-top:20px" onclick="completeLesson(${i})">✅ Mark Complete (+${l.pts} pts)</button>`;
+
+  document.getElementById('modal-overlay').style.display='block';
+
+}
+
+function closeLesson(){document.getElementById('modal-overlay').style.display='none';}
+
+function completeLesson(i){
+
+  if(!state.lessonsRead.includes(i)){state.lessonsRead.push(i);awardPoints(LESSONS[i].pts,'lesson');saveState();toast('Lesson complete! +'+LESSONS[i].pts+' pts','📚');}
+
+  else toast('Already completed! No extra points.','ℹ️');
+
+  closeLesson();
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// GAMIFICATION
+
+// ══════════════════════════════════════════════════════════
+
+const BADGES=[
+
+  {id:'first_deposit',emoji:'💰',name:'First Deposit',desc:'Made your first deposit'},
+
+  {id:'first_send',emoji:'📤',name:'Money Mover',desc:'Sent money for first time'},
+
+  {id:'scam_slayer',emoji:'🛡️',name:'Scam Slayer',desc:'Detected 3+ scams'},
+
+  {id:'goal_setter',emoji:'🏦',name:'Goal Setter',desc:'Created a savings goal'},
+
+  {id:'scholar',emoji:'📚',name:'Scholar',desc:'Completed 3 lessons'},
+
+  {id:'saver_100k',emoji:'💎',name:'100K Saver',desc:'Saved UGX 100,000'},
+
+  {id:'bou_hero',emoji:'🏛️',name:'BoU Hero',desc:'Reported scam to BoU'},
+
+  {id:'legend',emoji:'👑',name:'Legend',desc:'Reached 500+ points'},
+
+];
+
+const LEVELS=[
+
+  {min:0,max:99,name:'Beginner',emoji:'🌱'},{min:100,max:299,name:'Saver',emoji:'🌿'},
+
+  {min:300,max:599,name:'Defender',emoji:'💪'},{min:600,max:999,name:'Guardian',emoji:'🏆'},
+
+  {min:1000,max:Infinity,name:'Legend',emoji:'👑'}
+
+];
+
+function getLevel(pts){return LEVELS.find(l=>pts>=l.min&&pts<=l.max)||LEVELS[0];}
+
+function awardPoints(pts,reason){
+
+  state.points+=pts;checkBadges();saveState();updateGamifyUI();updateSidebar();
+
+}
+
+function checkBadges(){
+
+  const t=state.transactions;
+
+  if(t.some(x=>x.type==='deposit'))unlockBadge('first_deposit');
+
+  if(t.some(x=>x.type==='send'))unlockBadge('first_send');
+
+  if(state.scamsBlocked>=3)unlockBadge('scam_slayer');
+
+  if(state.goals.length)unlockBadge('goal_setter');
+
+  if(state.lessonsRead.length>=3)unlockBadge('scholar');
+
+  if(state.goals.some(g=>g.saved>=100000))unlockBadge('saver_100k');
+
+  if(state.points>=500)unlockBadge('legend');
+
+}
+
+function unlockBadge(id){
+
+  if(!state.badges[id]){state.badges[id]=true;renderBadges();}}
+
+function renderBadges(){
+
+  document.getElementById('badges-grid').innerHTML=BADGES.map(b=>`
+
+    <div class="badge-item ${state.badges[b.id]?'earned':''}">
+
+      <div class="badge-emoji">${b.emoji}</div>
+
+      <div class="badge-name">${b.name}</div>
+
+      <div class="badge-desc">${b.desc}</div>
+
+    </div>`).join('');
+
+}
+
+let ptsChart=null;
+
+function updateGamifyUI(){
+
+  const pts=state.points;const lvl=getLevel(pts);
+
+  const next=LEVELS.find(l=>l.min>pts);
+
+  const pct=next?((pts-lvl.min)/(next.min-lvl.min)*100):100;
+
+  document.getElementById('level-emoji').textContent=lvl.emoji;
+
+  document.getElementById('level-name').textContent=lvl.name;
+
+  document.getElementById('level-pts').textContent=pts;
+
+  document.getElementById('level-max').textContent=next?next.min:'∞';
+
+  document.getElementById('level-bar').style.width=Math.min(100,pct)+'%';
+
+  document.getElementById('level-next').textContent=next?'Next level: '+next.min+' pts':'Maximum level reached! 👑';
+
+  if(ptsChart)ptsChart.destroy();
+
+  const ctx=document.getElementById('ptsChart');if(!ctx)return;
+
+  const months=['Jan','Feb','Mar','Apr','May','Jun'];
+
+  ptsChart=new Chart(ctx,{type:'line',data:{labels:months,datasets:[{label:'Points',data:[0,0,0,0,0,pts].map((v,i,a)=>a.slice(0,i+1).reduce((x,y)=>Math.max(x,y),0)+Math.floor(Math.random()*20)),borderColor:'var(--gold)',backgroundColor:'rgba(232,160,32,0.1)',fill:true,tension:0.4}]},options:{plugins:{legend:{display:false}},scales:{x:{ticks:{color:'var(--text3)',font:{size:10}}},y:{ticks:{color:'var(--text3)',font:{size:10}}}}}});
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// NAVIGATION & UTILITIES
+
+// ══════════════════════════════════════════════════════════
+
+function nav(page,btn){
+
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+
+  document.querySelectorAll('.nav-btn').forEach(b=>{b.classList.remove('active');b.removeAttribute('aria-current');});
+
+  const pageEl=document.getElementById('page-'+page);
+
+  if(pageEl)pageEl.classList.add('active');
+
+  if(btn&&btn.classList){btn.classList.add('active');btn.setAttribute('aria-current','page');}
+
+  document.getElementById('sidebar').classList.remove('open');
+
+  // Update balance displays on page change
+
+  if(page==='deposit')document.getElementById('dep-balance-show').textContent=fmt(state.walletBalance);
+
+  if(page==='send')document.getElementById('snd-balance-show').textContent=fmt(state.walletBalance);
+
+  if(page==='withdraw'){document.getElementById('wdr-balance-show').textContent=fmt(state.walletBalance);document.getElementById('wdr-avail').textContent=fmt(state.walletBalance);}
+
+  if(page==='gamify'){updateGamifyUI();}
+
+  if(page==='wallet'){updateSidebar();renderTxList();}
+
+  if(page==='savings')renderGoals();
+
+  if(page==='expenses')renderExpenses();
+
+}
+
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('open');}
+
+function toggleTheme(){const d=document.documentElement;const isLight=d.getAttribute('data-theme')==='light';d.setAttribute('data-theme',isLight?'dark':'light');document.getElementById('themeBtn').textContent=isLight?'🌙':'☀️';}
+
+function setDate(){
+
+  const now=new Date();const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const el=document.getElementById('dash-date');
+
+  if(el)el.textContent=days[now.getDay()]+', '+now.getDate()+' '+months[now.getMonth()]+' '+now.getFullYear();
+
+  const hour=now.getHours();
+
+  const el2=document.getElementById('dash-greeting');
+
+  const greeting=hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+
+  if(el2&&state.userName)el2.textContent=(hour<12?'Good morning':hour<18?'Good afternoon':'Good evening')+', '+state.userName.split(' ')[0]+' 👋';
+
+}
+
+let toastTimer;
+
+function toast(msg,icon='✅'){
+
+  const t=document.getElementById('toast');const ti=document.getElementById('toast-icon');const tm=document.getElementById('toast-msg');
+
+  ti.textContent=icon;tm.textContent=msg;t.classList.add('show');
+
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+
+}
+
+// ══════════════════════════════════════════════════════════
+
+// BOOT
+
+// ══════════════════════════════════════════════════════════
+
+window.addEventListener('DOMContentLoaded',()=>{
+
+  setDate();
+
+  // Auto-login if returning user with data
+
+  if(state.userName&&state.accountNumber){
+
+    currentUser={name:state.userName,phone:state.userPhone,pin:state.pin};
+
+    document.getElementById('auth-screen').classList.add('hidden');
+
+    showPinScreen('login');
+
+  }
+
+});
+
+</script>
+<script src="api_bridge.js"></script>
+
+</body>
+
+</html>
